@@ -1,3 +1,5 @@
+Ici encore, l'apprentissage contrastif est utilisé pour concaténer différentes vues de différentes dimensions. Il n'y a donc pas de sous-graphe qui est généré à partir d'un graphe principal.
+
 # Fiche d'analyse — MSAHG : Multifaceted Scenario-Aware Hypergraph Learning for Next POI Recommendation
 
 Source : [document source complet](<../../Document%20markdown/Google%20scolar%20-%20Multifaceted_Scenario-Aware_Hypergraph_Learning_for_Next_POI_Recommendation.md>)

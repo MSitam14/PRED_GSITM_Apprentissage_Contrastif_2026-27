@@ -1,3 +1,5 @@
+!! n'utilise pas CL sur des graph !!
+
 # Fiche d'analyse — CausalPOI: Spatio-Temporal Graph-Based Causal Modeling for Cold-Start POI Check-in Forecasting
 
 > **Note source** : fiche établie à partir du [document complet — CausalPOI](<../../Document%20markdown/Google%20scolar%20-%20CausalPOI_-_Spatio-Temporal_Graph-Based_Causal_Modeling_for_Cold-Start_POI_Check-in_Forecasting.md#L6>).

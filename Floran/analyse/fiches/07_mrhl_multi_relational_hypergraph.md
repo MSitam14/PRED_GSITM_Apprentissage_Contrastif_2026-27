@@ -1,3 +1,5 @@
+Ici, l'apprentissage contrastif sert encore à fusionner différentes vues dans différentes dimensions.
+
 # Fiche d'analyse — MRHL : Multi-Relational Hypergraph Learning for Next POI Recommendation
 
 Source : [document source complet](<../../Document%20markdown/Google%20scolar%20-%20MRHL_-_Multi-Relational_Hypergraph_Learning_for_Next_POI_Recommendation.md>)

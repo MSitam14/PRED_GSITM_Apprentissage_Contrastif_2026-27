@@ -1,3 +1,7 @@
+Injection de bruit dans les sous-graphes.
+qu'on atteigne aussi plusieurs dimensions.
+
+
 # Fiche d'analyse — PLSPR-RG : POI location-aware services package recommendation for random groups
 
 Source : [document source complet](<../../Document%20markdown/Google%20scolar%20-%20POI_location-aware_services_package_recommendation_for_random_groups.md>)

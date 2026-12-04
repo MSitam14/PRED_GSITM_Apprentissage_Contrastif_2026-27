@@ -1,3 +1,8 @@
+a 3 graphs distants pour plusieurs dimensions, puis il les convertit 1 à 1 en embedings pour ensuite faire de l'apprentissage contrastif
+fais de l'apprentissage contrastif avec les différentes vues/ dimensions
+
+l'objectif du CL est de faire en sorte que les embedings sois de meilleurs caliter en les forsant a retenire les information spésifique a leurs graph
+
 # Fiche d'analyse — Enhancing POI Recommendation through Global Graph Disentanglement with POI Weighted Module (GDPW)
 
 > **Note source** : fiche établie à partir du [document complet — GDPW](<../../Document%20markdown/Google%20scolar%20-%20Enhancing_POI_Recommendation_through_Global_Graph_Disentanglement_with_POI_Weighted_Module.md#L6>).

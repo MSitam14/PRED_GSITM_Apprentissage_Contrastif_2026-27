@@ -1,3 +1,5 @@
+On va utiliser l'apprentissage contrastif pour fusionner son espace temporel de déplacement des visiteurs avec l'espace physique.
+
 # Fiche d'analyse — Language-Guided Spatio-Temporal Context Learning for Next POI Recommendation (LSCNP)
 
 > **Note source** : fiche établie à partir du [document complet — LSCNP](<../../Document%20markdown/Google%20scolar%20-%20Language-Guided_Spatio-Temporal_Context_Learning_for_Next_POI_Recommendation.md#L10>).
