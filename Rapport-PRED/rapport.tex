@@ -624,6 +624,39 @@ sans intervalles de validité comme dans G-SITM.
 De plus, l'ablation montre que retirer le contraste ne fait baisser que faiblement les
 performances.
 
+\subsection{MSAHG (Lin et al., 2026)}
+
+\subsubsection*{Présentation}
+
+ MSAHG \cite{lin2026msahg} recommande le prochain POI en contexte urbain en tenant
+compte de plusieurs scénarios contextuels, par exemple touriste ou local, jour ouvré
+ou week-end, centre-ville ou périphérie.
+L'objectif est de prédire les top-$k$ POI d'une trajectoire en capturant les
+comportements propres à chaque scénario, là où les modèles séquentiels et graphiques
+classiques les mélangent.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ Les auteurs constatent que mélanger des scénarios introduit du bruit et que leur
+optimisation conjointe produit des gradients conflictuels.
+L'apprentissage contrastif sert à renforcer la coopération entre vues, la séparation
+des paramètres gérant les conflits entre scénarios.
+Les vues ne sont pas des augmentations aléatoires : huit sous-hypergraphes sont
+construits à partir de quatre vues complémentaires (collaboratif, utilisateur-temporel,
+POI-temporel, géographique), plus un hypergraphe de transition partagé.
+Un positif est l'embedding du même utilisateur (ou POI) dans deux vues ; les autres
+utilisateurs (ou POI) sont les négatifs.
+Une perte InfoNCE par paire de vues est additionnée, puis combinée à la perte de
+recommandation avec un poids $\lambda=0{,}1$.
+
+\emph{Limites.}
+ Les nœuds se limitent à des utilisateurs et des POI : le graphe ne définit pas de
+types sémantiques fins (identités, états, objets) et le temps n'apparaît que comme
+48 intervalles, sans intervalles de validité comme dans G-SITM.
+De plus, l'ablation ne comporte aucune variante sans contraste, donc l'apport propre
+de celui-ci n'est pas isolé.
+
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
 
