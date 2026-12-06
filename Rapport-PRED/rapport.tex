@@ -32,6 +32,8 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
 \newenvironment{typographie}{\begin{quote}\textbf{Typographie}. }{\end{quote}}
 \newenvironment{structuration}{\begin{quote}\textbf{Structuration}. }{\end{quote}}
@@ -318,13 +320,116 @@ et les comparer à une perturbation aléatoire sur une tâche de représentation
 \chapter{\'Etat de l'art}
 \label{chap:EtatArt}
 
-Nous examinons ici les travaux qui portent sur les deux aspects du projet. 
- Le premier est l'apprentissage contrastif sur graphes, avec GraphCL \cite{hafidi2020graphcl} et le
-module STKG-CL de STKG-PLM \cite{chen2025stkgplm}.
- Le second concerne la modélisation des trajectoires sémantiques. Nous présentons l'article de
-synthèse de Siouane et al. \cite{siouane2026survey},
-puis G-SITM \cite{siouane2026gsitm}, le graphe cible du projet. Pour chaque travail, 
-les résultats annoncés par les auteurs sont distingués de leur intérêt pour notre sujet.
+Ce chapitre étudie quinze travaux complémentaires, organisés autour du graphe que nous voulons
+exploiter. Nous présentons d'abord G-SITM, modèle cible du projet, et le situons dans la littérature
+sur les trajectoires sémantiques. Nous introduisons ensuite les principes de l'apprentissage
+contrastif sur graphes, de ses premières approches aux applications récentes à la recommandation de
+points d'intérêt. Pour chaque article, nous distinguons les résultats rapportés par ses auteurs de
+ce qu'il apporte à notre problématique.
+
+%-----------------------------------------------------------------------------
+\section{G-SITM et les trajectoires sémantiques}
+\label{sec:gsitm}
+
+\subsection{Contexte : modèles de trajectoires sémantiques}
+
+Une trajectoire sémantique ne se réduit pas à une suite de coordonnées horodatées. Elle associe aux
+déplacements des lieux, des objets, des activités ou des événements qui leur donnent un sens. Dans
+leur enquête sur dix-neuf modèles publiés entre 2007 et 2024, Siouane et al. \cite{siouane2026survey}
+proposent neuf critères de comparaison, portant à la fois sur la structure des trajectoires et sur
+la richesse de leur sémantique. Leur analyse met notamment en évidence que les environnements
+intérieurs sont souvent décrits comme statiques et que les interactions ainsi que l'évolution des
+lieux sont peu représentées.
+
+Ce constat motive l'intérêt de G-SITM pour notre projet : un apprentissage de représentations sur des
+trajectoires de musée doit pouvoir tenir compte non seulement des observations de déplacement, mais
+aussi des changements qui affectent les salles, les œuvres et leurs relations au cours du temps.
+Le survey fournit le vocabulaire pour décrire ces propriétés ; il ne propose toutefois pas de méthode
+d'apprentissage contrastif.
+
+\subsection{Le modèle G-SITM}
+
+G-SITM (\emph{Graph-based Semantic Indoor Trajectory Model}) représente des environnements intérieurs
+évolutifs sous la forme d'un graphe multidimensionnel
+$G=(V,E,D,T)$ \cite{siouane2026gsitm}. $D$ regroupe les dimensions sémantiques, par exemple l'espace,
+les points d'intérêt et les objets mobiles ; $T$ désigne le domaine temporel. Une ontologie peut
+préciser le vocabulaire propre à chaque dimension.
+
+Le modèle sépare trois notions qu'un graphe ordinaire tendrait à confondre. Un nœud de base
+$v_{\mathrm{base}}\in V_{\mathrm{base}}$ représente l'identité persistante d'une entité. Un nœud
+séquentiel $v_{\mathrm{seq}}\in V_{\mathrm{seq}}$ décrit l'un de ses états sur un intervalle de
+validité $[t_s,t_e)$. Un nœud différentiel $v_{\mathrm{diff}}\in V_{\mathrm{diff}}$ représente une
+mise à jour locale ou temporaire, sans créer un état complet supplémentaire. Ainsi, l'identité
+d'une salle reste stable lorsque son accessibilité change, et celle d'une œuvre demeure la même
+lorsqu'elle est déplacée.
+
+Les quatre familles d'arêtes complètent cette représentation. $E_{\mathrm{rel}}$ relie des entités
+dans une même dimension ; $E_{\mathrm{cross}}$ relie des dimensions différentes ; $E_{\mathrm{evol}}$
+relie les états successifs d'une identité, notamment par les opérations \emph{split} et
+\emph{merge} ; enfin, $E_{\mathrm{diff}}$ rattache une mise à jour à l'état qu'elle affecte. Les
+relations qui changent au cours du temps peuvent elles-mêmes porter un intervalle de validité.
+L'ensemble permet de reconstituer la configuration du musée à une date donnée, plutôt que de ne
+conserver qu'un instantané courant.
+
+\subsection{Exemple : évolution d'une salle et déplacement d'une œuvre}
+\label{subsec:exemple-gsitm}
+
+Considérons une salle \texttt{RoomA} qui est ouverte pendant $[t_0,t_1)$ puis fermée pendant
+$[t_1,t_2)$. Son identité est un unique nœud de base ; ses deux états sont deux nœuds séquentiels
+reliés par $E_{\mathrm{evol}}$. Une hausse temporaire de température est enregistrée comme un nœud
+différentiel rattaché à l'état de la salle par $E_{\mathrm{diff}}$. En parallèle, l'identité de
+\texttt{Artwork1} reste stable lorsqu'elle passe de \texttt{RoomA} à \texttt{RoomB} : deux relations
+\texttt{located\_in}, chacune qualifiée par son intervalle, décrivent les deux localisations.
+L'exemple illustre comment G-SITM conserve l'historique sans dupliquer l'identité des entités
+\cite{siouane2026gsitm}.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=8mm and 12mm,
+    entity/.style={draw, rounded corners, align=center, minimum height=8mm, inner sep=3pt},
+    link/.style={-{Stealth[length=2mm]}, thick},
+    evolution/.style={-{Stealth[length=2mm]}, thick, dashed}
+  ]
+    \node[entity] (room) {$\texttt{RoomA}$\\$V_{\mathrm{base}}$};
+    \node[entity, right=of room, yshift=7mm] (open) {$\texttt{RoomA}$ : ouverte\\$V_{\mathrm{seq}}, [t_0,t_1)$};
+    \node[entity, right=of room, yshift=-7mm] (closed) {$\texttt{RoomA}$ : fermée\\$V_{\mathrm{seq}}, [t_1,t_2)$};
+    \node[entity, below=of closed] (temp) {hausse de température\\$V_{\mathrm{diff}}$};
+    \node[entity, right=of open] (art) {$\texttt{Artwork1}$\\$V_{\mathrm{base}}$};
+    \node[entity, right=of art, yshift=7mm] (loca) {$\texttt{RoomA}$};
+    \node[entity, right=of art, yshift=-7mm] (locb) {$\texttt{RoomB}$};
+    \draw[evolution] (open) -- node[right,align=center] {$E_{\mathrm{evol}}$} (closed);
+    \draw[link] (closed) -- node[right] {$E_{\mathrm{diff}}$} (temp);
+    \draw[link] (art) -- node[above,sloped,align=center] {$\texttt{located\_in}$\\$[t_0,t_1)$} (loca);
+    \draw[link] (art) -- node[below,sloped,align=center] {$\texttt{located\_in}$\\$[t_1,t_2)$} (locb);
+  \end{tikzpicture}%
+  }
+  \caption{Exemple G-SITM adapté de \cite{siouane2026gsitm}.}
+  \label{fig:exemple-gsitm}
+\end{figure}
+
+Cet exemple sert aussi à raisonner sur les augmentations contrastives. Une vue qui supprime
+\texttt{RoomA} ou l'intervalle de validité d'une relation perd une information nécessaire pour
+interpréter la fermeture ou le déplacement ; elle n'est donc pas automatiquement une vue positive
+valide. En revanche, masquer un attribut non essentiel pourrait être acceptable si les identités,
+les relations temporelles nécessaires et la cohérence des intervalles sont préservées. Ces
+invariants sont des hypothèses à tester, et non des garanties déjà établies par l'article.
+
+\subsection{Spécialisation muséale : DMKG}
+
+Le \emph{Dynamic Museum Knowledge Graph} (DMKG) applique les mécanismes de G-SITM au domaine
+muséal \cite{siouane2026dmkg}. Les salles, œuvres et visiteurs conservent une identité persistante ;
+les états successifs décrivent par exemple l'accessibilité d'une salle ou la localisation d'une
+œuvre, tandis que les mises à jour différentielles représentent des événements temporaires. Des
+relations inter-dimensionnelles relient les œuvres aux espaces qui les accueillent et les
+observations de trajectoire aux lieux correspondants.
+
+Cette spécialisation rend concret le lien entre évolution du musée et interprétation des visites :
+un même parcours spatial peut correspondre à des œuvres ou à des conditions d'accès différentes
+selon sa date. L'article décrit une instanciation et une preuve de concept ; il ne fournit pas de
+méthode d'apprentissage contrastif. Pour notre étude, DMKG montre néanmoins comment les dimensions
+et relations de G-SITM peuvent être instanciées avant de définir des vues d'apprentissage.
 
 %-----------------------------------------------------------------------------
 \section{Apprentissage contrastif sur graphes}
@@ -337,7 +442,89 @@ positive, et éloigne les vues d'objets différents.
 d'attributs ou échantillonnage du voisinage.
 Un réseau de neurones sur graphes (GNN) les encode ensuite.
 
-\subsection{GraphCL (Hafidi et al., 2020)}
+\subsection{Principes de l'apprentissage contrastif}
+\label{subsec:fondamentaux-cl}
+
+L'apprentissage contrastif construit une représentation dans laquelle deux observations jugées
+sémantiquement cohérentes sont rapprochées, tandis que des observations différentes sont séparées.
+Dans le cas auto-supervisé, les étiquettes sont remplacées par une règle de construction des paires :
+deux transformations d'un même exemple forment une paire positive, et des exemples distincts du
+mini-lot fournissent les négatifs. Le choix de cette règle est une hypothèse sur ce qui doit rester
+invariant dans les données.
+
+Pour un graphe $G$, deux transformations $t_1,t_2$ produisent les vues $G_i=t_1(G)$ et
+$G_j=t_2(G)$. Un encodeur GNN $f_\theta$ agrège l'information du voisinage pour calculer des
+représentations $h_i=f_\theta(G_i)$ et $h_j=f_\theta(G_j)$. Certains modèles ajoutent une tête de
+projection $g_\phi$ et appliquent la perte aux vecteurs $z_i=g_\phi(h_i)$ et $z_j=g_\phi(h_j)$.
+L'encodeur sert à incorporer la structure du graphe ; la tête de projection, lorsqu'elle existe,
+fournit l'espace dans lequel l'accord contrastif est optimisé. Les deux vues partagent généralement
+les mêmes paramètres d'encodeur.
+
+La perte InfoNCE augmente la similarité entre l'ancrage et sa vue positive, tout en la comparant aux
+similarités avec les exemples négatifs du mini-lot. La température $\tau>0$ règle la sensibilité de
+cette comparaison : une valeur plus faible accentue les différences entre les paires les plus
+proches. NT-Xent est une variante symétrique qui utilise tour à tour chacune des deux vues comme
+ancrage \cite{you2020graphcl}. Les négatifs peuvent toutefois être sémantiquement proches du positif
+(les \emph{faux négatifs}), ce qui rend leur choix important.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=7mm and 9mm,
+    block/.style={draw, rounded corners, align=center, minimum height=8mm, text width=25mm},
+    link/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[block] (graph) {graphe $G$};
+    \node[block, above right=of graph] (aug1) {augmentation\\$t_1$};
+    \node[block, below right=of graph] (aug2) {augmentation\\$t_2$};
+    \node[block, right=of aug1] (view1) {vue $G_i$};
+    \node[block, right=of aug2] (view2) {vue $G_j$};
+    \node[block, right=of view1] (enc1) {encodeur GNN\\partagé};
+    \node[block, right=of view2] (enc2) {encodeur GNN\\partagé};
+    \node[block, right=of enc1, yshift=-7mm] (loss) {InfoNCE / NT-Xent\\positifs et négatifs};
+    \draw[link] (graph) -- (aug1);
+    \draw[link] (graph) -- (aug2);
+    \draw[link] (aug1) -- (view1);
+    \draw[link] (aug2) -- (view2);
+    \draw[link] (view1) -- (enc1);
+    \draw[link] (view2) -- (enc2);
+    \draw[link] (enc1) -- (loss);
+    \draw[link] (enc2) -- (loss);
+  \end{tikzpicture}%
+  }
+  \caption{Schéma générique d'un apprentissage contrastif par deux vues perturbées, adapté de
+  GraphCL \cite{you2020graphcl}.}
+  \label{fig:pipeline-contrastif}
+\end{figure}
+
+\subsection{Augmentations de graphes : You et al. (2020)}
+
+You et al. \cite{you2020graphcl} étudient l'apprentissage contrastif au niveau du graphe entier et
+comparent quatre transformations : suppression de nœuds, perturbation d'arêtes, masquage
+d'attributs et extraction de sous-graphes. Deux graphes transformés du même exemple constituent le
+positif ; les vues provenant des autres graphes du mini-lot servent de négatifs. Un encodeur GNN
+partagé, suivi d'une tête de projection, produit les représentations optimisées par NT-Xent.
+
+Le résultat utile pour notre projet est moins l'existence d'une transformation universelle que la
+dépendance des performances au domaine et au couple d'augmentations. Les auteurs comparent les
+transformations sur des graphes de molécules, des réseaux sociaux et des graphes de super-pixels ;
+les meilleurs choix ne sont pas identiques d'un jeu de données à l'autre. Certaines combinaisons
+améliorent les résultats, tandis qu'une transformation trop destructive ou mal adaptée peut
+supprimer l'information prédictive. C'est un argument central en faveur d'augmentations guidées par
+les invariants temporels et sémantiques de G-SITM, plutôt que d'un masquage uniforme.
+
+\subsection{Deep Graph Infomax}
+
+Deep Graph Infomax (DGI) apprend des représentations de nœuds en maximisant leur cohérence avec un
+résumé global du graphe \cite{velickovic2019dgi}. Pour construire l'objectif, le modèle compare les
+représentations de nœuds du graphe réel à des représentations issues d'une version corrompue des
+entrées ; un discriminateur doit attribuer un score plus élevé aux associations cohérentes.
+DGI constitue ainsi un repère contrastif local-global, distinct des méthodes qui produisent deux
+vues positives d'un même graphe par augmentations explicites. Il est notamment utilisé comme
+référence dans les évaluations de représentations de nœuds.
+
+\subsection{GraphCL au niveau des nœuds (Hafidi et al., 2020)}
 
 \subsubsection*{Présentation}
 
@@ -382,11 +569,6 @@ alors que notre projet cherche à construire des vues adaptées à la structure 
  Les auteurs signalent que la borne sur l'information mutuelle peut être faible et que les
 performances dépendent fortement de l'encodeur.
 
-\emph{Remarque.}
- Le sujet mentionne aussi un article de You et al. (NeurIPS 2020), intitulé « GraphCL » et consacré
-à l'apprentissage contrastif sur des graphes entiers.
-Nous distinguons ces deux travaux par leurs auteurs.
-
 \subsection{STKG-CL dans STKG-PLM (Chen et al., 2025)}
 
 \subsubsection*{Présentation}
@@ -405,12 +587,56 @@ STKG-CL utilise un graphe de connaissances spatio-temporel (STKG) reliant des ut
 spatio-temporelle et de propriété. Pour chaque trajectoire,
 les utilisateurs et les POI visités deviennent des nœuds centraux. 
  La méthode échantillonne $z$ couches de voisins et tire $m$ voisins au hasard dans chaque couche
-pour construire deux sous-graphes augmentés.
-Un réseau d'attention sur graphes de connaissances (KGAT), partagé entre les deux vues, les encode. 
+pour construire deux sous-graphes augmentés. Les deux vues partagent l'encodeur KGAT
+(\emph{Knowledge Graph Attention Network}) : son attention dépend des entités et du type de
+relation, de sorte que les voisins ne contribuent pas tous de la même façon à la représentation
+d'un POI.
  Les représentations sont moyennées puis comparées avec une perte InfoNCE fondée sur la similarité
 cosinus et la température $\tau$.
  Cette perte doit limiter le « bruit de connaissance », c'est-à-dire les informations externes du
 graphe qui ne correspondent pas aux préférences de l'utilisateur.
+
+\paragraph{Mécanisme de contraste.}
+KGAT calcule une attention pour les voisins d'un POI en tenant compte de leur type de relation, puis
+agrège leurs représentations pour construire celle du POI. Les deux sous-graphes partagent ce même
+encodeur. Les représentations obtenues sont moyennées par trajectoire et comparées par InfoNCE :
+les deux vues d'une même trajectoire forment la paire positive, tandis que les vues des autres
+trajectoires du mini-lot servent de négatifs. La température $\tau$ règle la sensibilité de cette
+comparaison. Cette description résume le mécanisme présenté par Chen et al.
+\cite{chen2025stkgplm} sans reprendre ses équations détaillées.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[
+      block/.style={draw, rounded corners, align=center, minimum height=8mm, text width=25mm},
+      link/.style={-{Stealth[length=2mm]}, thick}
+    ]
+      \node[block] (traj) at (0,0) {trajectoire\\de check-in};
+      \node[block] (sttp) at (3,1.5) {STTP\\mise en texte};
+      \node[block] (stt) at (3,0) {STT\\transformeur};
+      \node[block] (sample) at (3,-1.5) {échantillonnage\\de deux sous-STKG};
+      \node[block] (plm) at (6,1.5) {modèle de langage\\pré-entraîné};
+      \node[block] (seq) at (6,0) {représentation\\séquentielle};
+      \node[block] (kgat) at (6,-1.5) {KGAT partagé\\et InfoNCE};
+      \node[block] (gate) at (9,0) {porte de fusion};
+      \node[block] (poi) at (12,0) {prédiction du\\prochain POI};
+      \draw[link] (traj) -- (sttp);
+      \draw[link] (traj) -- (stt);
+      \draw[link] (traj) -- (sample);
+      \draw[link] (sttp) -- (plm);
+      \draw[link] (stt) -- (seq);
+      \draw[link] (sample) -- (kgat);
+      \draw[link] (plm) -- (gate);
+      \draw[link] (seq) -- (gate);
+      \draw[link] (kgat) -- (gate);
+      \draw[link] (gate) -- (poi);
+    \end{tikzpicture}%
+  }
+  \caption{Vue simplifiée des trois modules de STKG-PLM et de leur fusion, d'après Chen et al.
+  \cite{chen2025stkgplm}.}
+  \label{fig:stkgplm}
+\end{figure}
 
  Les auteurs évaluent le modèle sur TKY, IST et GWL. Selon le jeu de données, le modèle complet
 améliore les références de 6{,}22\,\% à 8{,}98\,\% en moyenne.
@@ -440,75 +666,28 @@ trajectoires du mini-lot. Nous retenons l'interprétation du sujet : deux vues d
  constituent une paire positive.
 
 %-----------------------------------------------------------------------------
-\section{Trajectoires sémantiques et modèle G-SITM}
+\section{Approches contrastives appliquées aux graphes et aux trajectoires}
 
-\subsection{Modèles de trajectoires sémantiques (Siouane et al., état de l'art)}
+\subsection{LLM-MGCL : aligner des vues comportementales et auxiliaires}
 
-\subsubsection*{Présentation}
+Tamer et al. \cite{tamer2026llmmgcl} proposent LLM-MGCL pour la recommandation de points d'intérêt
+et le problème des lieux peu visités. Le modèle construit trois graphes : un graphe utilisateur--POI
+qui porte les interactions observées, un graphe de similarité sémantique entre POI à partir de
+descriptions générées par un grand modèle de langue, et un graphe de proximité géographique. Un
+LightGCN propage les représentations séparément dans ces graphes ; les sorties comportementale,
+sémantique et géographique sont ensuite fusionnées.
 
- Dans leur article de synthèse \cite{siouane2026survey}, les auteurs comparent 19 modèles de
-trajectoires sémantiques publiés entre 2007 et 2024 pour des environnements extérieurs, intérieurs
-ou hybrides. Ils proposent neuf critères : trois portant sur la structure (environnement de
-déplacement, arrêts et déplacements (\emph{stops and moves}), sous-trajectoires) et six portant sur
-la sémantique (temps, espace, objets mobiles, points d'intérêt, environnement et interactions). Ils
-distinguent trois niveaux d'expressivité sémantique : faible, moyen et élevé. Ils reposent
-respectivement sur une annotation, une hiérarchie ou une ontologie formelle.
+L'objectif contrastif aligne, pour un même POI, sa représentation comportementale avec chacune des
+deux représentations auxiliaires. Les POI différents du mini-lot servent de négatifs et une perte
+InfoNCE bidirectionnelle évite de privilégier une seule direction d'alignement. La perte est
+combinée à l'objectif de recommandation BPR et à une régularisation. Les auteurs rapportent des
+gains sur Yelp et une amélioration sur les POI froids, tout en notant que le meilleur modèle
+contrastif global reste légèrement supérieur sur les POI populaires.
 
- Cette comparaison montre que les anciens modèles visent surtout les environnements extérieurs. Les
-modèles d'intérieur, comme STriDE, SITM et TSTM-in, supposent souvent un environnement statique. Les
-interactions restent peu représentées. L'évolution dans le temps des espaces et des entités est
-rarement prise en compte.
-
-\subsubsection*{Analyse}
-
-\emph{Intérêts pour le projet.}
- Cette synthèse fournit les notions nécessaires pour décrire G-SITM : dimensions sémantiques,
-sous-trajectoire et épisode. Elles permettent aussi de préciser ce qu'une augmentation pourrait
-préserver ou modifier.
-
-\emph{Limites.}
- L'article porte sur la modélisation, pas sur l'apprentissage de représentations. Son apport pour
-notre sujet est donc conceptuel.
-
-\subsection{G-SITM (Siouane et al., 2026)}
-
-\subsubsection*{Présentation}
-
- G-SITM \cite{siouane2026gsitm} représente sous forme de graphe multidimensionnel des environnements
-intérieurs évolutifs. Les auteurs prennent un musée comme exemple. Le graphe $G=(V,E,D,T)$ comprend
-trois catégories de nœuds. Les nœuds de base $V_{base}$ représentent l'identité persistante d'une
-entité, une salle par exemple. Les nœuds séquentiels $V_{seq}$ décrivent des états valides sur un
-intervalle $[t_s,t_e)$. Les nœuds différentiels $V_{diff}$ enregistrent des mises à jour locales,
-comme un changement de température. Chaque nœud appartient à une dimension sémantique (espace, POI
-ou objet mobile) décrite par une ontologie.
-
- Le modèle distingue quatre types d'arêtes. Les arêtes intra-dimensionnelles $E_{rel}$ portent un
-intervalle de validité. Les arêtes inter-dimensionnelles $E_{cross}$ relient des entités appartenant
-à des dimensions différentes, comme un artefact et la salle où il se trouve. Les arêtes d'évolution
-$E_{evol}$ utilisent les opérateurs \emph{split} et \emph{merge} pour préserver la filiation. Les
-arêtes différentielles $E_{diff}$ relient une mise à jour à l'état concerné. Les intervalles des
-états doivent être disjoints, et une mise à jour doit appartenir à l'intervalle de l'état qu'elle
-modifie.
-
- Les auteurs évaluent d'abord G-SITM par rapport à des modèles existants selon sept critères de
-couverture. Ils mesurent ensuite la croissance du graphe dans un scénario synthétique de musée,
-fondé sur le plan du Musée archéologique national d'Athènes. Après 1\,000 événements, le nombre de
-nœuds et d'arêtes diminue respectivement de 99{,}6\,\% et 99{,}2\,\% par rapport à une
-représentation par instantanés. Par rapport à une représentation par faits horodatés, le nombre
-d'arêtes baisse de 56{,}8\,\%, au prix d'une hausse pouvant atteindre 9{,}2\,\% du nombre de nœuds.
-
-\subsubsection*{Analyse}
-
-\emph{Intérêts pour le projet.}
- G-SITM est le graphe visé par le sujet. Ses catégories de nœuds, ses types d'arêtes et ses
-contraintes temporelles permettent de définir des augmentations qui préservent la structure du
-graphe.
-
-\emph{Limites.}
- Les auteurs qualifient leur évaluation de préliminaire : elle repose sur des données synthétiques
-et sur une estimation analytique des coûts, sans mise en œuvre dans un système de stockage réel. Le
-modèle ne propose ni représentation vectorielle ni méthode d'apprentissage. Notre projet étudiera
-quelles parties du graphe peuvent être modifiées sans altérer le sens des objets.
+Pour notre projet, LLM-MGCL illustre une stratégie de vues définies par des sources d'information
+complémentaires plutôt que par une perturbation aléatoire du graphe. Cette analogie doit toutefois
+être utilisée avec prudence : les trois vues sont des graphes de recommandation urbains, sans
+identités persistantes, états à intervalles de validité ni relations d'évolution comme dans G-SITM.
 
 \subsection{PLSPR-RG (Shang et al., 2026)}
 
@@ -540,7 +719,7 @@ perte contrastive multi-vues combinée à une perte supervisée de prédiction d
 
 \subsubsection*{Présentation}
 
- Ce rapport de stage étudie les trajectoires de visiteurs dans un musée, à partir du
+ Ce rapport de stage \cite{berrada2026musee} étudie les trajectoires de visiteurs dans un musée, à partir du
 jeu de données BIRD du Musée des Beaux-Arts de Nancy.
 L'objectif est de prédire la prochaine œuvre (parmi 359) à partir d'un préfixe de
 visite, en exploitant les informations temporelles, spatiales et sémantiques.
@@ -720,6 +899,13 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
 
 \subsection{Synthèse comparative des travaux}
 
+Le corpus retenu comprend quinze travaux : trois décrivent ou spécialisent la modélisation des
+trajectoires, et douze utilisent un objectif contrastif. Ce décompte distingue les deux articles
+intitulés GraphCL (You et al. au niveau du graphe entier, et Hafidi et al. au niveau des nœuds) et
+inclut DGI comme méthode contrastive de référence. Il s'agit d'une sélection ciblée, et non d'une
+revue exhaustive : elle couvre les fondements, le graphe muséal visé et des approches récentes de
+recommandation par POI.
+
 \subsubsection*{Travaux sans apprentissage contrastif}
 
 \begin{table*}[!tbp]
@@ -735,6 +921,8 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
          État de l'art trajectoires \cite{siouane2026survey} & Comparaison de 19 modèles & Vocabulaire et critères pour décrire G-SITM & Pas d'apprentissage de représentations \\
          \hline
          G-SITM \cite{siouane2026gsitm} & Graphe d'entités, états et mises à jour évolutifs & Structure riche à exploiter pour les vues & Évaluation synthétique, pas de représentation vectorielle \\
+         \hline
+         DMKG \cite{siouane2026dmkg} & Spécialisation muséale de G-SITM & Exemples d'instanciation et contexte des trajectoires & Pas d'apprentissage contrastif \\
          \hline
       \end{tabular}
    \caption{Résumé d'article}
@@ -753,9 +941,15 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
          Travail & Usage de la CL & Type de vues & Perte & Limites pour le projet \\
          \hline
          \hline
+         GraphCL (You) \cite{you2020graphcl} & Invariance aux transformations de graphes entiers & Nœuds, arêtes, attributs ou sous-graphes & NT-Xent & \textbf{Domaine :} le choix de l'augmentation dépend des propriétés des données \\
+         \hline
          GraphCL \cite{hafidi2020graphcl} & Cohérence entre vues perturbées & Sous-graphes $L$-hop perturbés & NT-Xent & \textbf{Sémantique :} graphe homogène non typé, pas de temps \\
          \hline
+         DGI \cite{velickovic2019dgi} & Cohérence locale--globale & Nœuds du graphe et graphe corrompu & Critique contrastive & \textbf{Vues :} pas de paires d'augmentations sémantiques \\
+         \hline
          STKG-CL \cite{chen2025stkgplm} & Cohérence entre vues perturbées & Sous-graphes STKG échantillonnés & InfoNCE & \textbf{Augmentation :} générique. \textbf{Effet isolé :} peu mesuré. \textbf{Sémantique :} graphe de faits sans identités ni états \\
+         \hline
+         LLM-MGCL \cite{tamer2026llmmgcl} & Alignement comportement--sémantique--géographie & Trois graphes complémentaires par POI & InfoNCE bidirectionnelle & \textbf{Sémantique :} pas d'états temporels ni de relations historisées \\
          \hline
          PLSPR-RG \cite{shang2026plspr} & Cohérence entre vues perturbées & Graphe biparti perturbé & Contrastive & \textbf{Sémantique :} graphe de services signé, pas de types de nœuds fins ni de temporalité fine \\
          \hline
@@ -781,89 +975,95 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
 %-----------------------------------------------------------------------------
 \section{Conclusion}
 
- L'apprentissage contrastif sur graphes dépend de la construction des vues, du choix de l'encodeur
-et de la perte optimisée.
+Les quinze travaux analysés montrent que l'apprentissage contrastif ne désigne pas une seule
+stratégie. Dans une première famille, deux graphes perturbés représentent le même exemple : le
+contraste apprend alors une invariance aux transformations choisies. Dans une deuxième famille,
+les vues correspondent à des dimensions ou à des sources d'information distinctes ; l'objectif
+consiste à aligner ou à désenchevêtrer ces signaux. Une troisième famille définit les vues à partir
+de leur rôle sémantique, par exemple pour relier comportement, géographie et descriptions textuelles.
+Ces familles diffèrent par la définition des positifs et des négatifs, pas uniquement par leur
+architecture.
 
-En analysant les différents travaux de recherche, on constate que trois approches se dégagent. La
-première consiste à modifier le graphe existant, soit en le bruitant, soit en le découpant, pour en
-obtenir différentes sous-vues, ensuite exploitées par l'apprentissage contrastif ; elle rend
-l'encodeur robuste aux perturbations, sans tenir compte de la sémantique du graphe. La deuxième ne
-crée pas de sous-vues, mais utilise les différentes vues qui représentent chacune une dimension du
-problème : le contraste sert alors à désenchevêtrer ces dimensions ou à les faire coopérer. La
-troisième ne perturbe pas non plus le graphe, mais contraste des vues sémantiques, les descriptions
-des catégories, afin de pondérer fonctionnellement les arêtes. Selon les vues retenues,
-l'apprentissage contrastif permet donc des choses différentes : rendre l'encodeur robuste, structurer
-ou faire coopérer des dimensions, et pondérer l'information.
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{0.31\linewidth}
+    \centering
+    \begin{tikzpicture}[
+      scale=0.72, transform shape,
+      box/.style={draw, rounded corners, align=center, text width=27mm, minimum height=8mm},
+      link/.style={-{Stealth[length=2mm]}, thick}
+    ]
+      \node[box] (g) at (0,0) {graphe $G$};
+      \node[box] (a) at (0,1.3) {augmentations\\$t_1,t_2$};
+      \node[box] (e) at (0,-1.3) {encodeur GNN\\partagé};
+      \node[box] (c) at (0,-2.6) {InfoNCE};
+      \draw[link] (g) -- (a);
+      \draw[link] (a) -- node[right,align=left] {deux vues\\positives} (e);
+      \draw[link] (e) -- (c);
+    \end{tikzpicture}
 
-G-SITM distingue les identités, les états,
-les mises à jour et les dimensions sémantiques, mais n'a pas encore été utilisé pour apprendre des
-représentations. Nous cherchons donc expérimentalement si cette structure permet de construire des
-vues positives plus pertinentes que des augmentations aléatoires.
+    \smallskip
+    \textbf{Perturbations}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.31\linewidth}
+    \centering
+    \begin{tikzpicture}[
+      scale=0.72, transform shape,
+      box/.style={draw, rounded corners, align=center, text width=27mm, minimum height=8mm},
+      link/.style={-{Stealth[length=2mm]}, thick}
+    ]
+      \node[box] (v1) at (0,1.3) {vue spatiale};
+      \node[box] (v2) at (0,0) {vue temporelle};
+      \node[box] (v3) at (0,-1.3) {vue comportementale};
+      \node[box] (enc) at (0,-2.6) {encodeurs};
+      \node[box] (loss) at (0,-3.9) {alignement par entité};
+      \draw[link] (v1) -- (enc);
+      \draw[link] (v2) -- (enc);
+      \draw[link] (v3) -- (enc);
+      \draw[link] (enc) -- (loss);
+    \end{tikzpicture}
 
-Parmi ces approches, celle qui utilise des graphes de différentes dimensions pour l'apprentissage
-contrastif semble la plus intéressante à appliquer. En effet, G-SITM intègre déjà une notion de
-dimension temporelle et physique, qui pourrait donc être exploitée directement dans notre contexte.
+    \smallskip
+    \textbf{Vues-dimensions}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.31\linewidth}
+    \centering
+    \begin{tikzpicture}[
+      scale=0.72, transform shape,
+      box/.style={draw, rounded corners, align=center, text width=27mm, minimum height=8mm},
+      link/.style={-{Stealth[length=2mm]}, thick}
+    ]
+      \node[box] (g) at (0,1.3) {graphe G-SITM};
+      \node[box] (m) at (0,0) {masquage\\candidat};
+      \node[box] (v) at (0,-1.3) {vérification des\\invariants temporels};
+      \node[box] (e) at (0,-2.6) {encodeur et\\contraste};
+      \draw[link] (g) -- (m);
+      \draw[link] (m) -- (v);
+      \draw[link] (v) -- (e);
+    \end{tikzpicture}
 
-Le chapitre~\ref{chap:Propositions} présente cette piste.
+    \smallskip
+    \textbf{Vues sémantiques}
+  \end{minipage}
+  \caption{Trois familles de construction des vues observées dans le corpus et une piste
+  d'instanciation pour G-SITM. Le dernier schéma est une proposition à évaluer, non une méthode
+  déjà validée \cite{you2020graphcl,tamer2026llmmgcl,chen2025stkgplm,siouane2026gsitm}.}
+  \label{fig:familles-vues}
+\end{figure}
 
-%=============================================================================
-% FICHES DE LECTURE (annexe "Fiches de lecture")
-% Version courte, à coller dans \chapter{Fiches de lecture}
-%=============================================================================
+G-SITM apporte précisément des informations susceptibles de guider ce choix : identités persistantes,
+états temporels, mises à jour locales, relations typées et intervalles de validité. Dans l'exemple
+de la figure~\ref{fig:exemple-gsitm}, supprimer sans discernement l'état « fermée » ou la période
+associée au déplacement de l'œuvre détruirait une partie du sens de la trajectoire. Les invariants
+du modèle peuvent donc servir à filtrer les augmentations candidates avant d'en mesurer l'effet sur
+les représentations et la tâche en aval.
 
-\paragraph{\emph{GraphCL : Contrastive Self-Supervised Learning of Graph Representations}.}
-Hafidi, Ghogho, Ciblat, Swami \cite{hafidi2020graphcl}.
- Apprentissage auto-supervisé d'embeddings de nœuds par contraste entre deux vues perturbées du
-sous-graphe à $L$ sauts d'un même nœud.
-
-\subparagraph{Résumé.}
- Les vues sont obtenues par suppression aléatoire d'arêtes et d'attributs~; un encodeur GNN à
-agrégation par moyenne produit les embeddings, optimisés par une perte contrastive à température.
- Les résultats sur cinq jeux de données surpassent DGI et les autres méthodes non supervisées
-comparées.
-
-\subparagraph{Analyse}
-Bonne base pour une méthode de référence~; ne traite ni types de relations ni temps.
-
-\paragraph{\emph{Next-POI Recommendation via Spatial-Temporal Knowledge Graph Contrastive Learning and Trajectory Prompt}.}
-Chen et al. \cite{chen2025stkgplm}.
- Recommandation du prochain POI combinant texte de trajectoire (modèle de langage), transformeur
-spatio-temporel et contraste sur sous-graphes d'un STKG.
-
-\subparagraph{Résumé.}
- STKG-CL échantillonne deux sous-graphes par trajectoire, les encode avec KGAT et les compare par
-InfoNCE pour réduire le bruit de connaissance.
- Le modèle complet dépasse les références sur trois jeux de données~; une profondeur de 2 est
-optimale.
-
-\subparagraph{Analyse}
- Référence imposée par le sujet~; augmentation aléatoire seulement, effet du contraste mesuré par
-ablation.
-
-\paragraph{\emph{A Survey of Semantic Trajectory Models}.}
-Siouane et al. \cite{siouane2026survey}.
-Comparaison de 19 modèles de trajectoires sémantiques selon neuf critères.
-
-\subparagraph{Résumé.}
- Un modèle de comparaison commun est proposé, et les auteurs concluent que les modèles d'intérieur
-supposent un environnement statique et que les interactions sont peu modélisées.
-
-\subparagraph{Analyse}
- Utile pour le vocabulaire et pour situer G-SITM~; pas de lien direct avec l'apprentissage de
-représentations.
-
-\paragraph{\emph{Towards A New Graph-based Model for Semantic Indoor Trajectories with long term Historization}.}
-Siouane et al. \cite{siouane2026gsitm}.
-Définition du modèle G-SITM pour des environnements intérieurs qui évoluent.
-
-\subparagraph{Résumé.}
- Trois catégories de nœuds (base, séquentiel, différentiel) et quatre types d'arêtes (intra-,
-inter-dimensionnelles, évolution, différentielles), avec opérateurs \emph{split} et \emph{merge}.
-L'évaluation synthétique montre une forte réduction de la duplication par rapport aux instantanés.
-
-\subparagraph{Analyse}
-Graphe cible du projet~; évaluation préliminaire et pas d'apprentissage de représentations.
-
+Les résultats de la littérature ne suffisent pas à déterminer quelles perturbations sont valides
+pour ce graphe : ils justifient plutôt une comparaison expérimentale entre une référence aléatoire,
+des vues construites par dimension et des transformations contraintes par la sémantique et le
+temps. Le chapitre~\ref{chap:Propositions} formalise cette piste.
 
 %--------------------------------------------------------------------------------
 
@@ -1458,30 +1658,154 @@ fonction F (I~: image)~: (T1, T2, ..., Tn)
    Si l'article ou l'ouvrage n'apporte rien à l'étude, il est inutile de l'insérer dans la bibliographie et de le référencer, quand bien même on y aurait consacré un temps important (cela sera noté dans les fiches de suivi).
 \end{explanation}
 
-\paragraph{\emph{Titre d'un article}.}
-
-\begin{explanation}
-   On introduit rapidement le problème traité par l'article et on le référence afin de créer un hyper-lien vers la bibliographie \cite{Pascal-1671} (et inversement).
-\end{explanation}
-
+\paragraph{\emph{A Survey of Semantic Trajectory Models}.}
+Siouane et al. \cite{siouane2026survey}.
 \subparagraph{Résumé.}
+L'article compare dix-neuf modèles de trajectoires sémantiques selon neuf critères structurels et
+sémantiques, puis discute leurs domaines d'application et les jeux de données disponibles.
+\subparagraph{Analyse.}
+Il fournit le vocabulaire pour décrire les dimensions et les états d'une trajectoire, mais n'étudie
+pas l'apprentissage de représentations. Son constat sur la faible prise en compte de l'évolution des
+environnements intérieurs motive le recours à G-SITM.
 
-\begin{explanation}
-   Le résumé doit faire apparaître l'idée phare de l'article (ou les idées principales d'un ouvrage plus important -- il peut être étudié selon ses différents chapitres).
-   Il faut rapporter les analyses, expérimentations et conclusions établies \emph{par les auteurs}.
-\end{explanation}
+\paragraph{\emph{Towards a New Graph-based Model for Semantic Indoor Trajectories with Long-Term Historization}.}
+Siouane et al. \cite{siouane2026gsitm}.
+\subparagraph{Résumé.}
+G-SITM distingue identités persistantes, états temporels et mises à jour locales, reliés par quatre
+familles d'arêtes dans un graphe multidimensionnel. L'évaluation synthétique rapporte une réduction
+de la duplication par rapport aux instantanés et aux faits horodatés.
+\subparagraph{Analyse.}
+Ce modèle constitue la structure cible du projet et permet de formuler des contraintes de
+préservation sémantique pour les augmentations. Son évaluation reste préliminaire et ne porte ni sur
+un système réel de stockage ni sur l'apprentissage contrastif.
 
-\subparagraph{Analyse}
+\paragraph{\emph{Dynamic Museum Knowledge Graphs}.}
+Siouane et al. \cite{siouane2026dmkg}.
+\subparagraph{Résumé.}
+DMKG spécialise G-SITM pour représenter espaces, œuvres, visiteurs, trajectoires et événements d'un
+musée, avec des états et relations historisés. Une preuve de concept illustre les déplacements
+d'œuvres, les fermetures temporaires et la contextualisation des visites.
+\subparagraph{Analyse.}
+Cette spécialisation donne des exemples concrets d'instanciation des dimensions et relations du
+graphe cible. Elle n'introduit pas d'objectif de représentation contrastive.
 
-\begin{explanation}
-   C'est dans une seconde phase que l'analyse de l'article a lieu.
-   Il s'agit~:
-   \begin{enumerate}
-      \item de vérifier l'exactitude du document (des erreurs sont toujours possibles, la littérature nous l'apprend~!)~;
-      \item de critiquer éventuellement les apports de l'article~;
-      \item surtout d'établir le lien avec le sujet du projet.
-   \end{enumerate}
-\end{explanation}
+\paragraph{\emph{Graph Contrastive Learning with Augmentations}.}
+You et al. \cite{you2020graphcl}.
+\subparagraph{Résumé.}
+GraphCL apprend des représentations de graphes entiers en rapprochant deux vues augmentées du même
+graphe avec NT-Xent. Les auteurs comparent suppression de nœuds, perturbation d'arêtes, masquage
+d'attributs et échantillonnage de sous-graphes sur plusieurs domaines.
+\subparagraph{Analyse.}
+Les résultats montrent que le choix des augmentations dépend du domaine et de leur combinaison.
+C'est le précédent le plus direct pour comparer des transformations génériques à des augmentations
+définies à partir des invariants de G-SITM.
+
+\paragraph{\emph{GraphCL: Contrastive Self-Supervised Learning of Graph Representations}.}
+Hafidi et al. \cite{hafidi2020graphcl}.
+\subparagraph{Résumé.}
+La méthode construit, pour chaque nœud, deux sous-graphes à $L$ sauts par suppression d'arêtes et
+masquage d'attributs. Un encodeur par agrégation de voisinage produit les représentations, optimisées
+par NT-Xent ; l'évaluation porte sur des tâches de classification de nœuds.
+\subparagraph{Analyse.}
+Ce travail fournit une référence simple pour des vues perturbées et une sonde linéaire. Les graphes
+étudiés ne représentent ni relations typées ni validités temporelles.
+
+\paragraph{\emph{Deep Graph Infomax}.}
+Veličković et al. \cite{velickovic2019dgi}.
+\subparagraph{Résumé.}
+DGI apprend des représentations locales de nœuds en les comparant à un résumé global du graphe, avec
+des exemples négatifs produits par corruption des entrées.
+\subparagraph{Analyse.}
+DGI complète les approches à deux vues en offrant un repère local--global. Il ne définit pas
+d'augmentations qui préservent les relations temporelles ou sémantiques de G-SITM.
+
+\paragraph{\emph{Next-POI Recommendation via Spatial-Temporal Knowledge Graph Contrastive Learning and Trajectory Prompt}.}
+Chen et al. \cite{chen2025stkgplm}.
+\subparagraph{Résumé.}
+STKG-PLM combine un prompt textuel de trajectoire, un transformeur spatio-temporel et STKG-CL. Ce
+dernier échantillonne deux sous-graphes de connaissances, les encode avec un KGAT partagé et
+applique une perte InfoNCE aux représentations moyennées.
+\subparagraph{Analyse.}
+L'article illustre l'usage de l'attention et du contraste pour limiter le bruit de connaissances.
+Ses sous-graphes sont construits par échantillonnage de voisins, sans exploiter les catégories
+d'états et d'intervalles de G-SITM.
+
+\paragraph{\emph{POI Recommendation with LLM-Augmented Multi-Graph Learning and Contrastive Alignment}.}
+Tamer et al. \cite{tamer2026llmmgcl}.
+\subparagraph{Résumé.}
+LLM-MGCL propage les représentations dans un graphe d'interactions, un graphe sémantique dérivé de
+descriptions et un graphe géographique. Une perte InfoNCE bidirectionnelle aligne les représentations
+d'un même POI entre les vues.
+\subparagraph{Analyse.}
+Le modèle fournit un exemple pertinent de vues complémentaires et de traitement des POI froids.
+Toutefois, ses vues ne représentent pas l'historique temporel d'un environnement intérieur.
+
+\paragraph{\emph{POI Location-Aware Services Package Recommendation for Random Groups}.}
+Shang et al. \cite{shang2026plspr}.
+\subparagraph{Résumé.}
+PLSPR-RG recommande un ensemble de services à un groupe en combinant des informations de préférences
+positives et négatives sur un graphe biparti perturbé.
+\subparagraph{Analyse.}
+Le contraste vise la robustesse et la complémentarité entre structure locale et globale. Le graphe
+signé ne représente ni états d'entités ni intervalles de validité.
+
+\paragraph{\emph{Analyse de trajectoires sémantiques dans un musée}.}
+Berrada \cite{berrada2026musee}.
+\subparagraph{Résumé.}
+Le rapport étudie la prédiction de la prochaine œuvre visitée à partir des trajectoires BIRD du
+Musée des Beaux-Arts de Nancy, au moyen d'un graphe hétérogène et d'un encodeur de séquence.
+\subparagraph{Analyse.}
+Deux branches, séquentielle et graphe, sont alignées par InfoNCE après des passages stochastiques.
+Le jeu limité à 51 visiteurs et l'absence d'une ablation dédiée réduisent la portée des conclusions
+sur l'apport propre du contraste.
+
+\paragraph{\emph{Enhancing POI Recommendation through Global Graph Disentanglement with POI Weighted Module}.}
+Li et al. \cite{li2026gdpw}.
+\subparagraph{Résumé.}
+GDPW sépare des graphes globaux de catégories et de catégories--temps afin de modéliser les facteurs
+qui influencent la recommandation du prochain POI.
+\subparagraph{Analyse.}
+Les vues correspondent à des dimensions complémentaires plutôt qu'à des perturbations. Le temps
+est cependant représenté par des créneaux agrégés, non par des intervalles de validité.
+
+\paragraph{\emph{MRHL: Multi-Relational Hypergraph Learning for Next POI Recommendation}.}
+Zhao et al. \cite{zhao2026mrhl}.
+\subparagraph{Résumé.}
+MRHL construit des hypergraphes selon la fréquence d'interaction, la décroissance temporelle et la
+proximité géographique, puis aligne les représentations du même utilisateur ou POI entre les vues.
+\subparagraph{Analyse.}
+L'approche distingue explicitement plusieurs signaux, mais les nœuds restent des POI et le temps
+agit comme un poids de décroissance plutôt que comme un historique d'états.
+
+\paragraph{\emph{Multifaceted Scenario-Aware Hypergraph Learning for Next POI Recommendation}.}
+Lin et al. \cite{lin2026msahg}.
+\subparagraph{Résumé.}
+MSAHG représente plusieurs scénarios de mobilité au moyen de vues collaboratives, temporelles et
+géographiques, puis emploie des pertes contrastives entre les représentations d'entités.
+\subparagraph{Analyse.}
+La décomposition par scénario est utile pour penser des vues complémentaires. Les catégories
+temporelles restent grossières et ne portent pas les intervalles historisés de G-SITM.
+
+\paragraph{\emph{Language-Guided Spatio-Temporal Context Learning for Next POI Recommendation}.}
+Liu et Fu \cite{liu2026lscnp}.
+\subparagraph{Résumé.}
+LSCNP associe des graphes géographiques et de trajectoires à une représentation textuelle du
+contexte spatio-temporel encodée par BERT ; son objectif contrastif aligne les vues de transition,
+de trajectoire et de géographie.
+\subparagraph{Analyse.}
+L'intégration de texte et de structure illustre l'alignement multimodal. Les nœuds et l'horodatage
+ne décrivent toutefois pas les états persistants et leurs périodes de validité.
+
+\paragraph{\emph{CausalPOI: Spatio-Temporal Graph-Based Causal Modeling for Cold-Start POI Check-in Forecasting}.}
+Zhang et Cai \cite{zhang2026causalpoi}.
+\subparagraph{Résumé.}
+CausalPOI prédit les interactions d'un nouveau POI en apprenant des relations fonctionnelles entre
+catégories ; des descriptions textuelles servent à construire des exemples contrastifs positifs et
+négatifs.
+\subparagraph{Analyse.}
+Le contraste intervient ici au niveau des catégories pour pondérer les relations du graphe, et
+non pour créer deux vues du graphe d'une même entité. Cette distinction élargit la taxonomie des
+objectifs examinés, mais reste éloignée de l'historisation de G-SITM.
 
 \chapter{Planification}
 
