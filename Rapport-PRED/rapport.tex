@@ -684,6 +684,36 @@ La perte est de type BPR, avec un Softplus sur les produits scalaires.
 types sémantiques fins (identités, états, objets) et le temps n'apparaît que via les
 horaires du contexte, sans intervalles de validité comme dans G-SITM.
 
+\subsection{CausalPOI (Zhang et Cai, 2026)}
+
+\subsubsection*{Présentation}
+
+ CausalPOI \cite{zhang2026causalpoi} traite la prévision de check-ins dans un contexte
+urbain, pour un POI nouvellement introduit.
+L'objectif est de prédire son évolution temporelle à partir de ses interactions
+fonctionnelles avec les POI voisins, sans historique propre (cold-start), puis d'estimer
+l'effet causal de son introduction.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ Les graphes fondés sur la seule proximité ignorent les dépendances fonctionnelles entre
+POI ; l'apprentissage contrastif sert ici à apprendre ces forces d'interaction au-delà de
+l'espace.
+Il ne s'agit pas d'augmentations de vues d'un graphe, mais d'un pré-entraînement
+auxiliaire au niveau des catégories.
+Les vues sont des descriptions de catégories encodées par BERT.
+Les positifs sont les catégories fonctionnellement compétitives et les négatifs les
+catégories complémentaires, avec une perte InfoNCE ($\tau=0{,}5$).
+La similarité apprise pondère ensuite les arêtes du graphe spatio-temporel fonctionnel,
+avec la décroissance spatiale.
+
+\emph{Limites.}
+ Le graphe ne définit pas de types sémantiques fins (identités, états, objets) et le temps
+n'est représenté que par des instantanés hebdomadaires, sans intervalles de validité comme
+dans G-SITM.
+De plus, le contraste porte sur les catégories et non sur les nœuds du graphe lui-même.
+
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
 

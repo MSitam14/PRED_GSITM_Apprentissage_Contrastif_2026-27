@@ -11,7 +11,7 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 | 01 | Analyse de trajectoires sémantiques dans un musée | Berrada | ☑ | Trajectoires sémantiques et modèle G-SITM › Analyse de trajectoires dans un musée |
 | 02 | A Survey of Semantic Trajectory Models | Siouane et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › Modèles de trajectoires sémantiques |
 | 03 | Dynamic Museum Knowledge Graphs | — | ☐ | — |
-| 04 | CausalPOI | — | ☐ | — |
+| 04 | CausalPOI | Zhang et Cai | ☑ | Trajectoires sémantiques et modèle G-SITM › CausalPOI |
 | 05 | GDPW (Global Graph Disentanglement) | Li et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › GDPW |
 | 06 | LSCNP (Language-Guided Spatio-Temporal Context) | Liu et Fu | ☑ | Trajectoires sémantiques et modèle G-SITM › LSCNP |
 | 07 | MRHL (Multi-Relational Hypergraph) | Zhao et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › MRHL |
@@ -25,8 +25,8 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 
 ## Bilan
 
-- **Présentés : 10 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, MRHL, MSAHG, LSCNP, G-SITM).
-- **Restent à présenter : 4 / 14** (fiches 03, 04, 10, 12).
+- **Présentés : 11 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, MRHL, MSAHG, LSCNP, CausalPOI, G-SITM).
+- **Restent à présenter : 3 / 14** (fiches 03, 10, 12).
 
 ## Regroupements par méthode d'apprentissage contrastif
 
@@ -47,7 +47,7 @@ Pas de perturbation aléatoire : chaque « vue » est un graphe ou une dimension
 - ☑ **LSCNP** — vues géographique + trajectoire + contexte textuel BERT ; contraste BPR (alignement cross-modal texte/graphe).
 
 ### Groupe 3 — Contraste sémantique au niveau des catégories (sans vues de graphe)
-- ☐ **CausalPOI** — pré-entraînement contrastif d'embeddings de catégories de POI (descriptions BERT) ; InfoNCE avec positifs « compétitifs » et négatifs « complémentaires » pour pondérer les arêtes fonctionnelles.
+- ☑ **CausalPOI** — pré-entraînement contrastif d'embeddings de catégories de POI (descriptions BERT) ; InfoNCE avec positifs « compétitifs » et négatifs « complémentaires » pour pondérer les arêtes fonctionnelles.
 
 ### Groupe 4 — Sans apprentissage contrastif (modèles de représentation / de données)
 - ☑ **A Survey of Semantic Trajectory Models** — revue comparative, pas de modèle entraîné.
