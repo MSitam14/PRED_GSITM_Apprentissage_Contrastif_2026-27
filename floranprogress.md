@@ -13,7 +13,7 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 | 03 | Dynamic Museum Knowledge Graphs | — | ☐ | — |
 | 04 | CausalPOI | — | ☐ | — |
 | 05 | GDPW (Global Graph Disentanglement) | Li et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › GDPW |
-| 06 | LSCNP (Language-Guided Spatio-Temporal Context) | — | ☐ | — |
+| 06 | LSCNP (Language-Guided Spatio-Temporal Context) | Liu et Fu | ☑ | Trajectoires sémantiques et modèle G-SITM › LSCNP |
 | 07 | MRHL (Multi-Relational Hypergraph) | Zhao et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › MRHL |
 | 08 | MSAHG (Scenario-Aware Hypergraph) | Lin et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › MSAHG |
 | 09 | PLSPR-RG (POI services package) | Shang et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › PLSPR-RG |
@@ -25,8 +25,8 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 
 ## Bilan
 
-- **Présentés : 9 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, MRHL, MSAHG, G-SITM).
-- **Restent à présenter : 5 / 14** (fiches 03, 04, 06, 10, 12).
+- **Présentés : 10 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, MRHL, MSAHG, LSCNP, G-SITM).
+- **Restent à présenter : 4 / 14** (fiches 03, 04, 10, 12).
 
 ## Regroupements par méthode d'apprentissage contrastif
 
@@ -44,7 +44,7 @@ Pas de perturbation aléatoire : chaque « vue » est un graphe ou une dimension
 - ☑ **MRHL** — trois hypergraphes (fréquence, décroissance temporelle, proximité géo) ; InfoNCE sur les paires de vues.
 - ☑ **MSAHG** — huit sous-hypergraphes issus de quatre vues de scénarios ; InfoNCE entre vues.
 - ☐ **LLM-MGCL** — trois graphes (collaboratif, sémantique LLM, géographique) ; InfoNCE bidirectionnelle.
-- ☐ **LSCNP** — vues géographique + trajectoire + contexte textuel BERT ; contraste BPR (alignement cross-modal texte/graphe).
+- ☑ **LSCNP** — vues géographique + trajectoire + contexte textuel BERT ; contraste BPR (alignement cross-modal texte/graphe).
 
 ### Groupe 3 — Contraste sémantique au niveau des catégories (sans vues de graphe)
 - ☐ **CausalPOI** — pré-entraînement contrastif d'embeddings de catégories de POI (descriptions BERT) ; InfoNCE avec positifs « compétitifs » et négatifs « complémentaires » pour pondérer les arêtes fonctionnelles.
