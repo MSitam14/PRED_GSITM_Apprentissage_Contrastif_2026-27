@@ -594,6 +594,36 @@ intervalles de validité comme dans G-SITM.
 De plus, l'ablation montre que le retrait du contraste ne fait baisser que
 modérément les performances.
 
+\subsection{MRHL (Zhao et al., 2026)}
+
+\subsubsection*{Présentation}
+
+ MRHL \cite{zhao2026mrhl} traite la recommandation du prochain POI en contexte urbain,
+à partir des trajectoires de check-ins des utilisateurs.
+L'objectif est de désintriquer trois perspectives — fréquence d'interaction,
+décroissance temporelle et proximité géographique — puis de prédire le POI suivant.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ Les auteurs jugent que les signaux spatiaux, temporels et comportementaux sont
+mélangés dans un graphe unique, et qu'une simple agrégation des vues ne crée pas de
+synergie. Ils utilisent donc le contraste comme objectif auxiliaire pour aligner les
+vues et renforcer la robustesse.
+Les vues ne sont pas des augmentations aléatoires : MRHL construit trois hypergraphes
+indépendants, un par perspective (fréquence, décroissance temporelle, proximité
+géographique).
+Un positif est la représentation du même utilisateur (ou POI) dans deux vues
+différentes ; les autres utilisateurs (ou POI) du mini-lot servent de négatifs.
+Une perte InfoNCE somme les paires de vues, puis est ajoutée à l'entropie croisée.
+
+\emph{Limites.}
+ Tous les nœuds sont des POI : le graphe ne distingue pas de types sémantiques
+(identités, états, objets) et le temps n'intervient que comme poids de décroissance,
+sans intervalles de validité comme dans G-SITM.
+De plus, l'ablation montre que retirer le contraste ne fait baisser que faiblement les
+performances.
+
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
 

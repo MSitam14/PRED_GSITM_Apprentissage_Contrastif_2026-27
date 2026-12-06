@@ -14,7 +14,7 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 | 04 | CausalPOI | — | ☐ | — |
 | 05 | GDPW (Global Graph Disentanglement) | Li et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › GDPW |
 | 06 | LSCNP (Language-Guided Spatio-Temporal Context) | — | ☐ | — |
-| 07 | MRHL (Multi-Relational Hypergraph) | — | ☐ | — |
+| 07 | MRHL (Multi-Relational Hypergraph) | Zhao et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › MRHL |
 | 08 | MSAHG (Scenario-Aware Hypergraph) | — | ☐ | — |
 | 09 | PLSPR-RG (POI services package) | Shang et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › PLSPR-RG |
 | 10 | LLM-MGCL (LLM-Augmented Multi-Graph) | — | ☐ | — |
@@ -25,8 +25,8 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 
 ## Bilan
 
-- **Présentés : 7 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, G-SITM).
-- **Restent à présenter : 7 / 14** (fiches 03, 04, 06, 07, 08, 10, 12).
+- **Présentés : 8 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, MRHL, G-SITM).
+- **Restent à présenter : 6 / 14** (fiches 03, 04, 06, 08, 10, 12).
 
 ## Regroupements par méthode d'apprentissage contrastif
 
@@ -41,7 +41,7 @@ Les deux vues viennent du même graphe, perturbé aléatoirement (arêtes/nœuds
 ### Groupe 2 — Contraste multi-vues de graphes distincts (fusion / désenchevêtrement)
 Pas de perturbation aléatoire : chaque « vue » est un graphe ou une dimension différente, que le contraste aligne ou désenchevêtre.
 - ☑ **GDPW** — graphe catégorie vs graphe catégorie-temps ; contraste type BPR pour désenchevêtrer.
-- ☐ **MRHL** — trois hypergraphes (fréquence, décroissance temporelle, proximité géo) ; InfoNCE sur les paires de vues.
+- ☑ **MRHL** — trois hypergraphes (fréquence, décroissance temporelle, proximité géo) ; InfoNCE sur les paires de vues.
 - ☐ **MSAHG** — huit sous-hypergraphes issus de quatre vues de scénarios ; InfoNCE entre vues.
 - ☐ **LLM-MGCL** — trois graphes (collaboratif, sémantique LLM, géographique) ; InfoNCE bidirectionnelle.
 - ☐ **LSCNP** — vues géographique + trajectoire + contexte textuel BERT ; contraste BPR (alignement cross-modal texte/graphe).
