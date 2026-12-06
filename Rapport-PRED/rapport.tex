@@ -717,7 +717,11 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
 
-\begin{table*}
+\subsection{Synthèse comparative des travaux}
+
+\subsubsection*{Travaux sans apprentissage contrastif}
+
+\begin{table*}[H]
    \begin{center}
       \small
       \begin{tabular}{|p{2.6cm}|p{3.4cm}|p{3.8cm}|p{3.8cm}|}
@@ -725,21 +729,49 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
          Travail & Objet appris ou modélisé & Atouts pour le projet & Limites pour le projet \\
          \hline
          \hline
-         GraphCL \cite{hafidi2020graphcl} & Embeddings de nœuds, vues par suppression d'arêtes et d'attributs & Approche de référence simple, évaluation linéaire & Graphe homogène, augmentations purement aléatoires \\
-         \hline
-         STKG-CL \cite{chen2025stkgplm} & Embeddings de sous-graphes de trajectoires, échantillonnage de voisins & Pipeline complet sur un graphe de connaissances, étude de la profondeur & Augmentation générique, effet isolé mal mesuré, graphe de faits \\
-         \hline
          État de l'art trajectoires \cite{siouane2026survey} & Comparaison de 19 modèles & Vocabulaire et critères pour décrire G-SITM & Pas d'apprentissage de représentations \\
          \hline
          G-SITM \cite{siouane2026gsitm} & Graphe d'entités, états et mises à jour évolutifs & Structure riche à exploiter pour les vues & Évaluation synthétique, pas de représentation vectorielle \\
          \hline
       \end{tabular}
    \end{center}
-   \caption{Tableau comparatif des travaux étudiés}
+   \caption{Travaux sans apprentissage contrastif}
    \label{tab:Comparatif}
 \end{table*}
 
-Le tableau~\ref{tab:Comparatif} résume les apports et les limites de chaque travail.
+\subsubsection*{Travaux avec apprentissage contrastif}
+
+\begin{table*}[H]
+   \begin{center}
+      \small
+      \begin{tabular}{|p{2cm}|p{2.8cm}|p{3cm}|p{1.8cm}|p{3.5cm}|}
+         \hline
+         Travail & Usage de la CL & Type de vues & Perte & Limites pour le projet \\
+         \hline
+         \hline
+         GraphCL \cite{hafidi2020graphcl} & Cohérence entre vues perturbées & Sous-graphes $L$-hop perturbés & NT-Xent & \textbf{Sémantique :} graphe homogène non typé, pas de temps \\
+         \hline
+         STKG-CL \cite{chen2025stkgplm} & Cohérence entre vues perturbées & Sous-graphes STKG échantillonnés & InfoNCE & \textbf{Augmentation :} générique.\newline \textbf{Effet isolé :} peu mesuré.\newline \textbf{Sémantique :} graphe de faits sans identités ni états \\
+         \hline
+         PLSPR-RG \cite{shang2026plspr} & Cohérence entre vues perturbées & Graphe biparti perturbé & Contrastive & \textbf{Sémantique :} graphe de services signé, pas de types de nœuds fins ni de temporalité fine \\
+         \hline
+         Analyse de trajectoires \cite{berrada2026musee} & Cohérence entre vues perturbées & Passages stochastiques du même exemple & InfoNCE & \textbf{Effet isolé :} non mesuré.\newline \textbf{Temporalité :} pas d'intervalles de validité \\
+         \hline
+         GDPW \cite{li2026gdpw} & Désenchevêtrement des facteurs & Graphe catégorie vs catégorie-temps & BPR + Softplus & \textbf{Sémantique :} seuls catégorie et temps, pas de types de nœuds fins \\
+         \hline
+         MRHL \cite{zhao2026mrhl} & Désenchevêtrement des facteurs & Hypergraphes fréquence / temps / géo & InfoNCE & \textbf{Sémantique :} signaux agrégés, pas d'identités ni d'états.\newline \textbf{Temporalité :} pas d'intervalles \\
+         \hline
+         MSAHG \cite{lin2026msahg} & Coopération entre scénarios & Sous-hypergraphes de scénarios & InfoNCE & \textbf{Sémantique :} pas de sémantique fine.\newline \textbf{Temporalité :} grossière, pas d'intervalles \\
+         \hline
+         LSCNP \cite{liu2026lscnp} & Alignement texte-graphe & Graphes géo + trajectoire + contexte BERT & BPR + Softplus & \textbf{Sémantique :} nœuds limités aux POI et transitions.\newline \textbf{Temporalité :} horaires seulement, pas d'intervalles \\
+         \hline
+         CausalPOI \cite{zhang2026causalpoi} & Pondération fonctionnelle des arêtes & Descriptions de catégories BERT & InfoNCE & \textbf{Sémantique :} contraste sur catégories, pas sur nœuds.\newline \textbf{Temporalité :} hebdomadaire, pas d'intervalles \\
+         \hline
+      \end{tabular}
+   \end{center}
+   \caption{Travaux avec apprentissage contrastif}
+   \label{tab:ComparatifCL}
+\end{table*}
 
 %-----------------------------------------------------------------------------
 \section{Conclusion}
