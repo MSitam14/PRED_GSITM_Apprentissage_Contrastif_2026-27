@@ -12,7 +12,7 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 | 02 | A Survey of Semantic Trajectory Models | Siouane et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › Modèles de trajectoires sémantiques |
 | 03 | Dynamic Museum Knowledge Graphs | — | ☐ | — |
 | 04 | CausalPOI | — | ☐ | — |
-| 05 | GDPW (Global Graph Disentanglement) | — | ☐ | — |
+| 05 | GDPW (Global Graph Disentanglement) | Li et al. | ☑ | Trajectoires sémantiques et modèle G-SITM › GDPW |
 | 06 | LSCNP (Language-Guided Spatio-Temporal Context) | — | ☐ | — |
 | 07 | MRHL (Multi-Relational Hypergraph) | — | ☐ | — |
 | 08 | MSAHG (Scenario-Aware Hypergraph) | — | ☐ | — |
@@ -25,8 +25,8 @@ La colonne **Présenté** indique si le document a déjà été présenté dans 
 
 ## Bilan
 
-- **Présentés : 6 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, G-SITM).
-- **Restent à présenter : 8 / 14** (fiches 03, 04, 05, 06, 07, 08, 10, 12).
+- **Présentés : 7 / 14** (Survey, GraphCL/Hafidi, STKG-PLM, PLSPR-RG, Analyse de trajectoires, GDPW, G-SITM).
+- **Restent à présenter : 7 / 14** (fiches 03, 04, 06, 07, 08, 10, 12).
 
 ## Regroupements par méthode d'apprentissage contrastif
 
@@ -40,7 +40,7 @@ Les deux vues viennent du même graphe, perturbé aléatoirement (arêtes/nœuds
 
 ### Groupe 2 — Contraste multi-vues de graphes distincts (fusion / désenchevêtrement)
 Pas de perturbation aléatoire : chaque « vue » est un graphe ou une dimension différente, que le contraste aligne ou désenchevêtre.
-- ☐ **GDPW** — graphe catégorie vs graphe catégorie-temps ; contraste type BPR pour désenchevêtrer.
+- ☑ **GDPW** — graphe catégorie vs graphe catégorie-temps ; contraste type BPR pour désenchevêtrer.
 - ☐ **MRHL** — trois hypergraphes (fréquence, décroissance temporelle, proximité géo) ; InfoNCE sur les paires de vues.
 - ☐ **MSAHG** — huit sous-hypergraphes issus de quatre vues de scénarios ; InfoNCE entre vues.
 - ☐ **LLM-MGCL** — trois graphes (collaboratif, sémantique LLM, géographique) ; InfoNCE bidirectionnelle.

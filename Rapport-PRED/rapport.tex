@@ -562,7 +562,37 @@ Deux pertes InfoNCE (séquence et graphe, température $\tau=0{,}2$) alignent ce
 la sémantique des types de nœuds ni les contraintes temporelles pour choisir quoi
 modifier.
 De plus, aucune ablation avec et sans contraste n'isole l'apport propre de
-l'apprentissage contrastif, et le jeu de données ne compte que 51 visiteurs.
+ l'apprentissage contrastif, et le jeu de données ne compte que 51 visiteurs.
+
+\subsection{GDPW (Li et al., 2026)}
+
+\subsubsection*{Présentation}
+
+ GDPW \cite{li2026gdpw} traite la recommandation du prochain POI en contexte urbain,
+à partir de données de check-ins (catégorie, horodatage, coordonnées).
+L'objectif est d'améliorer la prédiction en modélisant conjointement les dépendances
+entre catégories de POI et créneaux temporels, puis en pondérant les candidats par
+leur popularité, leurs transitions et leur distance.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ L'apprentissage contrastif sert ici à \emph{désenchevêtrer} les représentations de
+catégorie et de temps, que deux graphes globaux apprennent séparément.
+Les vues ne sont pas des perturbations aléatoires : ce sont deux graphes
+complémentaires, le Global Category Graph et le Global Category-Time Graph.
+Leurs sorties, encodées par GCN, forment les paires : un positif provient du même
+graphe (ou proxy), un négatif d'un graphe différent.
+Une perte de type BPR (Softplus sur les produits scalaires) force chaque embedding à
+retenir l'information propre à son graphe tout en préservant les corrélations
+catégorie--temps.
+
+\emph{Limites.}
+ Le graphe ne définit pas de types de nœuds sémantiques fins (identités, états,
+objets) et le temps n'y est représenté que par des créneaux grossiers, sans
+intervalles de validité comme dans G-SITM.
+De plus, l'ablation montre que le retrait du contraste ne fait baisser que
+modérément les performances.
 
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
