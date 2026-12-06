@@ -777,12 +777,29 @@ De plus, le contraste porte sur les catégories et non sur les nœuds du graphe 
 \section{Conclusion}
 
  L'apprentissage contrastif sur graphes dépend de la construction des vues, du choix de l'encodeur
-et de la perte optimisée. GraphCL et STKG-CL construisent leurs vues par des perturbations
-aléatoires, sans tenir compte de la sémantique du graphe. G-SITM distingue les identités, les états,
+et de la perte optimisée.
+
+En analysant les différents travaux de recherche, on constate que trois approches se dégagent. La
+première consiste à modifier le graphe existant, soit en le bruitant, soit en le découpant, pour en
+obtenir différentes sous-vues, ensuite exploitées par l'apprentissage contrastif ; elle rend
+l'encodeur robuste aux perturbations, sans tenir compte de la sémantique du graphe. La deuxième ne
+crée pas de sous-vues, mais utilise les différentes vues qui représentent chacune une dimension du
+problème : le contraste sert alors à désenchevêtrer ces dimensions ou à les faire coopérer. La
+troisième ne perturbe pas non plus le graphe, mais contraste des vues sémantiques, les descriptions
+des catégories, afin de pondérer fonctionnellement les arêtes. Selon les vues retenues,
+l'apprentissage contrastif permet donc des choses différentes : rendre l'encodeur robuste, structurer
+ou faire coopérer des dimensions, et pondérer l'information.
+
+G-SITM distingue les identités, les états,
 les mises à jour et les dimensions sémantiques, mais n'a pas encore été utilisé pour apprendre des
 représentations. Nous cherchons donc expérimentalement si cette structure permet de construire des
-vues positives plus pertinentes que des augmentations aléatoires. Le
-chapitre~\ref{chap:Propositions} présente cette piste.
+vues positives plus pertinentes que des augmentations aléatoires.
+
+Parmi ces approches, celle qui utilise des graphes de différentes dimensions pour l'apprentissage
+contrastif semble la plus intéressante à appliquer. En effet, G-SITM intègre déjà une notion de
+dimension temporelle et physique, qui pourrait donc être exploitée directement dans notre contexte.
+
+Le chapitre~\ref{chap:Propositions} présente cette piste.
 
 %=============================================================================
 % FICHES DE LECTURE (annexe "Fiches de lecture")
