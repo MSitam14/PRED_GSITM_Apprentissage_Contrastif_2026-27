@@ -436,7 +436,7 @@ contrairement à G-SITM. Les augmentations utilisées pour STKG-PLM ne peuvent d
 directement pour G-SITM. Enfin, l'article ne décrit pas clairement les paires positives et négatives
 : il évoque des vues de trajectoires du même utilisateur, tandis que la perte semble comparer les
 trajectoires du mini-lot. Nous retenons l'interprétation du sujet : deux vues d'une même trajectoire
-constituent une paire positive.
+ constituent une paire positive.
 
 %-----------------------------------------------------------------------------
 \section{Trajectoires sémantiques et modèle G-SITM}
@@ -508,6 +508,32 @@ graphe.
 et sur une estimation analytique des coûts, sans mise en œuvre dans un système de stockage réel. Le
 modèle ne propose ni représentation vectorielle ni méthode d'apprentissage. Notre projet étudiera
 quelles parties du graphe peuvent être modifiées sans altérer le sens des objets.
+
+\subsection{PLSPR-RG (Shang et al., 2026)}
+
+\subsubsection*{Présentation}
+
+ PLSPR-RG \cite{shang2026plspr} recommande, dans un contexte urbain, un ensemble de
+services autour d'un point d'intérêt déjà choisi par un groupe d'utilisateurs tirés au
+hasard.
+Les POI considérés sont des lieux géographiques définis par un identifiant, une
+catégorie et des coordonnées (commerces, restaurants, etc.), dont les check-ins
+servent de proxy des interactions.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ Les auteurs constatent qu'un GNN classique n'apprend que d'un seul point de vue et
+capte mal les informations complémentaires entre structure locale et globale.
+Ils utilisent donc l'apprentissage contrastif pour apprendre des représentations qui
+distinguent préférences positives et négatives et améliorent la robustesse.
+Les vues sont générées par \emph{edge dropout} et injection de bruit sur un graphe
+biparti signé (arêtes positives si visite, négatives sinon), puis comparées par une
+perte contrastive multi-vues combinée à une perte supervisée de prédiction d'arête.
+
+\emph{Limites.}
+ Le graphe reste homogène et signé : il ne définit pas de catégories de nœuds
+spécifiques et n'intègre aucune dimension temporelle, contrairement à G-SITM.
 
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
