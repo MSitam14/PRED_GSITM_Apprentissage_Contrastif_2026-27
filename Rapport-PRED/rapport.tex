@@ -533,7 +533,36 @@ perte contrastive multi-vues combinée à une perte supervisée de prédiction d
 
 \emph{Limites.}
  Le graphe reste homogène et signé : il ne définit pas de catégories de nœuds
-spécifiques et n'intègre aucune dimension temporelle, contrairement à G-SITM.
+ spécifiques et n'intègre aucune dimension temporelle, contrairement à G-SITM.
+
+\subsection{Analyse de trajectoires dans un musée (Berrada, 2026)}
+
+\subsubsection*{Présentation}
+
+ Ce rapport de stage étudie les trajectoires de visiteurs dans un musée, à partir du
+jeu de données BIRD du Musée des Beaux-Arts de Nancy.
+L'objectif est de prédire la prochaine œuvre (parmi 359) à partir d'un préfixe de
+visite, en exploitant les informations temporelles, spatiales et sémantiques.
+Le modèle représente le musée par un graphe hétérogène d'œuvres, de salles et de
+sujets, complété par un encodeur de séquence.
+
+\subsubsection*{Analyse}
+
+\emph{Intérêts pour le projet.}
+ L'apprentissage contrastif vise à rendre cohérentes deux vues des mêmes données :
+la branche séquentielle (après le GRU) et la branche graphe.
+Les deux vues sont obtenues par deux passages stochastiques du même exemple : un
+\emph{edge dropout} de $0{,}1$ retire des arêtes de transition et un dropout de
+$0{,}2$ s'applique aux représentations, tandis que les relations statiques
+(localisation, sujets) sont conservées.
+Deux pertes InfoNCE (séquence et graphe, température $\tau=0{,}2$) alignent ces vues.
+
+\emph{Limites.}
+ Les vues restent produites par des perturbations aléatoires : elles n'exploitent pas
+la sémantique des types de nœuds ni les contraintes temporelles pour choisir quoi
+modifier.
+De plus, aucune ablation avec et sans contraste n'isole l'apport propre de
+l'apprentissage contrastif, et le jeu de données ne compte que 51 visiteurs.
 
 %-----------------------------------------------------------------------------
 \section{Récapitulatif}
