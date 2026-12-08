@@ -291,37 +291,34 @@
 % =====================================================================
 \section{Contraste}
 \begin{frame}{3. Apprentissage contrastif sur graphes : principes}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \small
-      \begin{enumerate}
-        \item \textbf{Augmentation} : deux vues $G^{(1)}_i,G^{(2)}_i$ d'un objet $G_i$
-        \item \textbf{Encodeur} GNN $f_\theta$ : $z^{(k)}_i=f_\theta(G^{(k)}_i)$
-        \item \textbf{Paire positive} $(z_i,z_i^+)$, \textbf{négatifs} : autres objets du lot
-        \item \textbf{Perte InfoNCE}
-      \end{enumerate}
-      \[
-        \mathcal{L}=-\log\frac{e^{\,\mathrm{sim}(z_i,z_i^+)/\tau}}{e^{\,\mathrm{sim}(z_i,z_i^+)/\tau}+\sum_j e^{\,\mathrm{sim}(z_i,z_j^-)/\tau}}
-      \]
-      \footnotesize $\mathrm{sim}$ : similarité cosinus, $\tau$ : température.\\
-      Évaluation usuelle : sonde linéaire sur les embeddings \cite{hafidi2020graphcl}.
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \begin{block}{L'augmentation est le choix critique}
-        \footnotesize
-        \cite{you2020graphcl} : sans augmentation adaptée, le contraste n'aide pas, voire fait pire que l'apprentissage sans pré-entraînement.\\[3pt]
-        La perturbation d'arêtes aide sur les réseaux sociaux mais \alert{dégrade} les molécules (NCI1) : une arête change y modifie une liaison chimique, donc le sens de l'objet.
-      \end{block}
-      \footnotesize $\Rightarrow$ dépend du domaine : exactement notre question pour G-SITM.
-    \end{column}
-  \end{columns}
-  \note{[6:30--8:30] Matis. Deux références : GraphCL de Hafidi et al. (nœuds, sous-graphes L-sauts) et GraphCL de You et al. (graphes entiers). Ne pas les confondre, ce sont deux articles distincts.
-    \begin{itemize}
-      \item Décrire le cycle : deux vues, encodeur GNN, positifs/négatifs et perte InfoNCE.
-      \item Expliquer que la température règle la sensibilité de la comparaison.
-      \item Insister sur le choix de l'augmentation : une perturbation peut changer le sens du graphe.
-      \item Distinguer les deux articles GraphCL par leurs auteurs et leur niveau d'analyse.
-    \end{itemize}}
+  %importer img/graph2.png
+  \centering
+  \includegraphics[width=0.7\textwidth]{img/graph2-1.png}
+  \note{Floran}
+\end{frame}
+
+\section{Contraste}
+\begin{frame}{3. Apprentissage contrastif sur graphes : principes}
+  %importer img/graph2.png
+  \centering
+  \includegraphics[width=0.7\textwidth]{img/graph2-2.png}
+  \note{Floran}
+\end{frame}
+
+\section{Contraste}
+\begin{frame}{3. Apprentissage contrastif sur graphes : principes}
+  %importer img/graph2.png
+  \centering
+  \includegraphics[width=0.7\textwidth]{img/graph2-3.png}
+  \note{Floran}
+\end{frame}
+
+\section{Contraste}
+\begin{frame}{3. Apprentissage contrastif sur graphes : principes}
+  %importer img/graph2.png
+  \centering
+  \includegraphics[width=0.7\textwidth]{img/graph2-4.png}
+  \note{Floran}
 \end{frame}
 
 % =====================================================================
