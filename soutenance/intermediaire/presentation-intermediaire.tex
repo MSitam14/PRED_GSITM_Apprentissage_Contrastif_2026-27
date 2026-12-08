@@ -1,0 +1,712 @@
+% Soutenance intermédiaire PRED -- Apprentissage contrastif pour G-SITM
+% Compilation : pdflatex presentation-intermediaire.tex (x2)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+% ---------- Thème sobre ----------
+\usetheme{default}
+\definecolor{pnblue}{RGB}{20,60,120}
+\definecolor{pnorange}{RGB}{214,110,20}
+\setbeamercolor{structure}{fg=pnblue}
+\setbeamercolor{frametitle}{fg=pnblue}
+\setbeamercolor{title}{fg=pnblue}
+\setbeamercolor{block title}{bg=pnblue!15,fg=pnblue}
+\setbeamercolor{block body}{bg=pnblue!4}
+\setbeamercolor{alerted text}{fg=pnorange}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeameroption{show notes on second screen=right} % pour afficher les notes sur un second écran
+
+% Orateur courant (affiché en pied de page)
+\newcommand{\whoText}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.45\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=1em]{}%
+      \tiny\color{gray}PRED 2026-2027 -- Apprentissage contrastif pour G-SITM
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.3\paperwidth,ht=2.4ex,dp=1ex,center]{}%
+      \tiny\color{pnorange}\whoText
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1em]{}%
+      \tiny\color{gray}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}}%
+  \vskip0pt}
+
+% Styles TikZ
+\tikzset{
+  base/.style={draw=pnblue,fill=blue!12,rounded corners=3pt,minimum height=0.6cm,font=\scriptsize,inner sep=3pt,align=center},
+  seqn/.style={draw=pnorange,fill=orange!18,minimum height=0.6cm,font=\scriptsize,inner sep=3pt,align=center},
+  diffn/.style={draw=green!50!black,fill=green!15,ellipse,minimum height=0.55cm,font=\scriptsize,inner sep=2pt,align=center},
+  box/.style={draw=pnblue,fill=pnblue!6,rounded corners=2pt,minimum height=0.8cm,font=\scriptsize,align=center,inner sep=4pt},
+  boxo/.style={draw=pnorange,fill=orange!10,rounded corners=2pt,minimum height=0.8cm,font=\scriptsize,align=center,inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  lbl/.style={font=\tiny,fill=white,inner sep=1pt}
+}
+
+\title{Apprentissage contrastif de représentations\\pour les graphes de connaissances G-SITM}
+\subtitle{Soutenance intermédiaire -- Phase I : étude préalable, étude bibliographique, conception générale}
+\author{Matis Hadet \and Floran Martel}
+\institute{Polytech Nantes -- INFO 5 \\ Encadrante : Claudia Marinica (LS2N, équipe DUKE)}
+\date{Décembre 2026}
+
+\begin{document}
+
+% =====================================================================
+% 1. Titre
+% =====================================================================
+\begin{frame}[plain]
+  \def\whoText{}
+  \titlepage
+  \note{Matis}
+\end{frame}
+
+% =====================================================================
+% 2. Plan
+% =====================================================================
+\begin{frame}{Plan de la présentation (20 min)}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{enumerate}
+        \item Contexte, question de recherche et cahier des charges
+        \item G-SITM : le graphe cible
+        \item Apprentissage contrastif sur graphes
+        \item État de l'art et tableau comparatif
+        \item Conception générale et hypothèses
+        \item Évaluation prévue
+        \item Organisation, avancement
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \note{Matis}
+\end{frame}
+
+% =====================================================================
+% 3. Contexte et problématique
+% =====================================================================
+\section{Contexte}
+\begin{frame}{1. Contexte et problématique}
+  \begin{itemize}
+    \item \textbf{Trajectoires sémantiques en intérieur} (ex. musée) : visiteurs, salles, œuvres, contexte, qui \alert{évoluent dans le temps} (œuvre déplacée, salle fermée\ldots).
+    \item \textbf{G-SITM} \cite{siouane2026gsitm} : graphe multidimensionnel qui distingue \emph{identités persistantes}, \emph{états valides} et \emph{mises à jour locales}.
+    \item \textbf{Apprentissage contrastif sur graphes} : apprendre des embeddings en rapprochant deux \emph{vues} d'un même objet et en éloignant celles d'objets différents.
+    \item Les approches existantes fabriquent les vues par \alert{perturbation aléatoire} (arêtes, attributs, voisinage) : elles ignorent types de nœuds, types d'arêtes et intervalles de validité.
+  \end{itemize}
+  \vspace{2mm}
+  \begin{alertblock}{Question de recherche}
+    Des augmentations qui exploitent les spécificités de G-SITM améliorent-elles les représentations apprises, par rapport à des augmentations aléatoires génériques ?
+  \end{alertblock}
+  \note{Matis
+    \begin{itemize}
+      \item Situer les trajectoires sémantiques dans un musée qui évolue.
+      \item Expliquer brièvement ce que G-SITM modélise et ce que fait l'apprentissage contrastif.
+      \item Poser la question : des vues guidées par G-SITM sont-elles meilleures que des vues aléatoires ?
+      \item Préciser qu'un résultat négatif reste utile si l'expérience est rigoureuse.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 4. Cahier des charges
+% =====================================================================
+\begin{frame}{1. Cahier des charges : six axes, deux phases}
+  \small
+  \begin{tabular}{@{}p{0.5cm}p{6.6cm}p{3.6cm}@{}}
+    \toprule
+    & \textbf{Axe} & \textbf{Phase / statut}\\
+    \midrule
+    Q1 & Étude du contraste sur graphes, STKG-CL en détail & Phase I -- \alert{en cours}\\
+    Q2 & Analyse de G-SITM pour l'apprentissage de représentations & Phase I -- \alert{en cours}\\
+    Q3 & Approche de référence : 2 vues aléatoires, encodeur GNN, InfoNCE & Phase II\\
+    Q4 & $\geq 2$ augmentations spécifiques à G-SITM (cœur R\&D) & Phase II (pistes en phase I)\\
+    Q5 & Protocole expérimental : générique vs spécifique & Phase II\\
+    Q6 & Sensibilité (intensité, voisinage, $\tau$, négatifs) et discussion & Phase II\\
+    \bottomrule
+  \end{tabular}
+  \vspace{3mm}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Livrables}
+        \footnotesize
+        Étude synthétique, approche de référence documentée, description formelle des augmentations, code reproductible, résultats, rapport.
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Hors périmètre}
+        \footnotesize
+        Nouvelle architecture de GNN ; performance de pointe. Un résultat négatif rigoureux est valide.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \note{Matis. Source : sujet n°29 (mise à jour du 28 septembre 2026).
+    \begin{itemize}
+      \item Résumer les six questions et distinguer le travail de phase I de celui de phase II.
+      \item Nommer les principaux livrables attendus.
+      \item Délimiter le projet : pas de nouvelle architecture de GNN ni de recherche de performance de pointe.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 5. Présentation de G-SITM
+% =====================================================================
+\section{G-SITM}
+\begin{frame}{2. G-SITM : structure générale}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{block}{Trois catégories de nœuds}
+        \begin{itemize}
+          \item \textcolor{pnblue}{\textbf{$V_{base}$}} : identité persistante d'une entité.
+          \item \textcolor{pnorange}{\textbf{$V_{seq}$}} : état valide pendant un intervalle.
+          \item \textcolor{green!50!black}{\textbf{$V_{diff}$}} : mise à jour locale ou temporaire.
+        \end{itemize}
+      \end{block}
+      \vspace{1mm}
+      \begin{alertblock}{Organisation}
+        \footnotesize
+        Un graphe multidimensionnel $G=(V,E,D,T)$ relie les espaces, les points d'intérêt, les objets mobiles et le contexte dans le temps.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{block}{Quatre familles de relations}
+        \begin{itemize}
+          \item $E_{rel}$ : relations dans une même dimension.
+          \item $E_{cross}$ : liens entre dimensions.
+          \item $E_{evol}$ : filiation entre états successifs (\emph{split}/\emph{merge}).
+          \item $E_{diff}$ : lien entre une mise à jour et l'état affecté.
+        \end{itemize}
+      \end{block}
+      \vspace{1mm}
+      \begin{block}{Principe}
+        \footnotesize
+        L'identité persiste ; les états et les relations peuvent évoluer et être replacés dans leur contexte temporel.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \note{[3:30--4:15] Matis.
+    \begin{itemize}
+      \item Définir G-SITM comme un graphe multidimensionnel et temporel.
+      \item Présenter les trois types de nœuds : identité, état, mise à jour.
+      \item Distinguer les relations intra-dimension, inter-dimension, évolution et mise à jour.
+      \item Faire la transition vers la diapo suivante : quels avantages ces choix apportent-ils ?
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 6. Avantages de G-SITM
+% =====================================================================
+\begin{frame}{2. G-SITM : ses innovations et ses avantages}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Ce qui est nouveau dans la modélisation}
+        \small
+        \begin{itemize}
+          \item \textbf{Identité et états séparés} : une salle ou une œuvre garde son identité quand son état change.
+          \item \textbf{Changements historisés} : les états successifs et les mises à jour locales sont représentés explicitement, plutôt que de recopier tout le graphe à chaque évolution.
+          \item \textbf{Évolution et dimensions reliées} : le modèle exprime la filiation des états (\emph{split}/\emph{merge}) et relie espaces, œuvres et trajectoires.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{Avantages pour un musée}
+      \begin{itemize}
+        \item Reconstituer la configuration valide du musée à la date d'une visite.
+        \item Interpréter une trajectoire selon les salles et les œuvres présentes à ce moment-là.
+        \item Éviter la duplication des instantanés complets quand le musée évolue.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \begin{alertblock}{Résultat rapporté par les auteurs}
+    \footnotesize
+    Dans leur scénario synthétique, après 1\,000 événements, G-SITM utilise 99,6\,\% de nœuds en moins que la représentation par instantanés. L'évaluation est préliminaire \cite{siouane2026gsitm}.
+  \end{alertblock}
+  \note{[4:15--5:00] Matis
+    \begin{itemize}
+      \item Distinguer l'identité persistante d'une entité de ses états successifs.
+      \item Souligner que les changements locaux et la filiation des états sont explicites.
+      \item Relier cette historisation à la reconstitution du contexte d'une visite.
+      \item Présenter la réduction de nœuds comme un résultat préliminaire sur données synthétiques, non comme une évaluation réelle.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 7. Exemple G-SITM
+% =====================================================================
+\begin{frame}{2. Exemple jouet de G-SITM}
+  \centering
+  \begin{tikzpicture}[scale=0.82,transform shape]
+    % base nodes
+    \node[base] (bA) at (1.5,4.2) {$v_{base}(\mathrm{Room}_A)$};
+    \node[base] (bB) at (7.0,4.2) {$v_{base}(\mathrm{Room}_B)$};
+    \node[base] (bW) at (3.5,-1.5) {$v_{base}(\mathrm{Artwork}_1)$};
+    % seq nodes
+    \node[seqn] (a1) at (0,2.2) {Room$_A$\\$[t_1,t_2)$ ouverte};
+    \node[seqn] (a2) at (3.2,2.2) {Room$_A$\\$[t_2,t_3)$ fermée};
+    \node[seqn] (b1) at (7.0,2.2) {Room$_B$\\$[t_1,t_3)$ ouverte};
+    \node[seqn] (w1) at (0,0) {Artwork$_1$\\$[t_1,t_2)$};
+    \node[seqn] (w2) at (7.0,0) {Artwork$_1$\\$[t_2,t_3)$};
+    % diff
+    \node[diffn] (d) at (-3.2,2.2) {temp. :\\21\,\textdegree C$\to$23\,\textdegree C};
+    % edges
+    \draw[arr,dashed] (a1) -- node[lbl,pos=.5]{instanceOf} (bA);
+    \draw[arr,dashed] (a2) -- (bA);
+    \draw[arr,dashed] (b1) -- (bB);
+    \draw[arr,dashed] (w1) -- (bW);
+    \draw[arr,dashed] (w2) -- (bW);
+    \draw[arr,pnorange] (a1) -- node[lbl]{evolves\_to} (a2);
+    \draw[arr,pnorange] (w1) to[bend right=18] node[lbl]{evolves\_to} (w2);
+    \draw[arr,green!50!black] (d) -- node[lbl]{records} (a1);
+    \draw[arr,pnblue] (w1) -- node[lbl,pos=.45]{located\_in} (a1);
+    \draw[arr,pnblue] (w2) -- node[lbl,pos=.45]{located\_in} (b1);
+    \draw[arr,pnblue] (a2) -- node[lbl]{connected\_to} (b1);
+    % legend
+    \node[base,anchor=west] at (9.2,3.2) {$V_{base}$};
+    \node[seqn,anchor=west] at (9.2,2.5) {$V_{seq}$};
+    \node[diffn,anchor=west] at (9.2,1.8) {$V_{diff}$};
+  \end{tikzpicture}
+
+  {\scriptsize \textbf{Figure 1 --} Une salle passe de ouverte à fermée (avec une mise à jour de température), une œuvre est déplacée de Room$_A$ vers Room$_B$. Adapté de \cite{siouane2026gsitm}.}
+  \note{Matis. Dérouler l'exemple : l'identité (base) ne change pas, les états si. Question à poser au jury en tête : que veut dire deux vues positives de cette salle ?
+    \begin{itemize}
+      \item Suivre Room A : son identité reste la même lorsqu'elle passe d'ouverte à fermée.
+      \item Identifier la mise à jour de température et l'état qu'elle affecte.
+      \item Montrer le déplacement d'Artwork 1 à l'aide des relations de localisation datées.
+      \item Demander quelles transformations garderaient le sens de deux vues positives.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 8. Principes du contraste
+% =====================================================================
+\section{Contraste}
+\begin{frame}{3. Apprentissage contrastif sur graphes : principes}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small
+      \begin{enumerate}
+        \item \textbf{Augmentation} : deux vues $G^{(1)}_i,G^{(2)}_i$ d'un objet $G_i$
+        \item \textbf{Encodeur} GNN $f_\theta$ : $z^{(k)}_i=f_\theta(G^{(k)}_i)$
+        \item \textbf{Paire positive} $(z_i,z_i^+)$, \textbf{négatifs} : autres objets du lot
+        \item \textbf{Perte InfoNCE}
+      \end{enumerate}
+      \[
+        \mathcal{L}=-\log\frac{e^{\,\mathrm{sim}(z_i,z_i^+)/\tau}}{e^{\,\mathrm{sim}(z_i,z_i^+)/\tau}+\sum_j e^{\,\mathrm{sim}(z_i,z_j^-)/\tau}}
+      \]
+      \footnotesize $\mathrm{sim}$ : similarité cosinus, $\tau$ : température.\\
+      Évaluation usuelle : sonde linéaire sur les embeddings \cite{hafidi2020graphcl}.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{L'augmentation est le choix critique}
+        \footnotesize
+        \cite{you2020graphcl} : sans augmentation adaptée, le contraste n'aide pas, voire fait pire que l'apprentissage sans pré-entraînement.\\[3pt]
+        La perturbation d'arêtes aide sur les réseaux sociaux mais \alert{dégrade} les molécules (NCI1) : une arête change y modifie une liaison chimique, donc le sens de l'objet.
+      \end{block}
+      \footnotesize $\Rightarrow$ dépend du domaine : exactement notre question pour G-SITM.
+    \end{column}
+  \end{columns}
+  \note{[6:30--8:30] Matis. Deux références : GraphCL de Hafidi et al. (nœuds, sous-graphes L-sauts) et GraphCL de You et al. (graphes entiers). Ne pas les confondre, ce sont deux articles distincts.
+    \begin{itemize}
+      \item Décrire le cycle : deux vues, encodeur GNN, positifs/négatifs et perte InfoNCE.
+      \item Expliquer que la température règle la sensibilité de la comparaison.
+      \item Insister sur le choix de l'augmentation : une perturbation peut changer le sens du graphe.
+      \item Distinguer les deux articles GraphCL par leurs auteurs et leur niveau d'analyse.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 9. STKG-CL
+% =====================================================================
+\begin{frame}{3. Référence imposée : STKG-CL (STKG-PLM)}
+  \centering
+  \begin{tikzpicture}[node distance=7mm and 6mm]
+    \node[box] (traj) {Trajectoire\\utilisateur + POI};
+    \node[box,right=of traj,yshift=0.7cm] (v1) {Sous-STKG $G'$\\{\tiny $z$ couches, $m$ voisins}};
+    \node[box,right=of traj,yshift=-0.7cm] (v2) {Sous-STKG $G''$\\{\tiny $z$ couches, $m$ voisins}};
+    \node[box,right=of v1,yshift=-0.7cm,xshift=2mm] (enc) {Encodeur KGAT\\(poids partagés)};
+    \node[box,right=of enc] (pool) {Moyenne\\sur les POI};
+    \node[boxo,right=of pool] (loss) {InfoNCE\\(cosinus, $\tau$)};
+    \draw[arr] (traj) -- (v1);
+    \draw[arr] (traj) -- (v2);
+    \draw[arr] (v1) -- (enc);
+    \draw[arr] (v2) -- (enc);
+    \draw[arr] (enc) -- (pool);
+    \draw[arr] (pool) -- (loss);
+  \end{tikzpicture}
+
+  {\scriptsize \textbf{Figure 2 --} Module STKG-CL, d'après \cite{chen2025stkgplm}.}
+  \vspace{2mm}
+
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Résultats annoncés par les auteurs}
+      \begin{itemize}\footnotesize
+        \item Gain moyen de 6,22\,\% (TKY), 8,98\,\% (IST), 7,44\,\% (GWL) pour le modèle complet
+        \item Meilleur réglage : $z=2$ couches, $m=20$ voisins ; plus profond $\Rightarrow$ bruit de connaissance
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \textbf{Notre lecture critique}
+      \begin{itemize}\footnotesize
+        \item Vues = échantillonnage \alert{aléatoire} des voisins
+        \item Effet du contraste évalué par ablation dans un modèle à trois modules
+        \item Paires positives/négatives ambiguës dans l'article : nous retenons l'interprétation du sujet (deux vues d'une même trajectoire)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{[8:30--10:00] Matis. Fin de sa partie. Passer la parole à Floran : << Nous avons ensuite cherché ce que font les autres travaux récents >>.
+    \begin{itemize}
+      \item Parcourir le pipeline : trajectoire, deux sous-graphes, KGAT partagé, moyenne et contraste.
+      \item Donner les résultats principaux et le réglage de voisinage rapportés par les auteurs.
+      \item Mentionner les limites : échantillonnage aléatoire et attribution difficile du gain au seul contraste.
+      \item Passer la parole à Floran pour les autres travaux.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 10. Transition -> Floran : état de l'art
+% =====================================================================
+\section{État de l'art}
+\begin{frame}{4. État de l'art : trois façons de construire les vues}
+  \small
+  Corpus : \alert{9 travaux avec contraste} + 1 synthèse sur les trajectoires sémantiques + G-SITM.
+  \vspace{2mm}
+
+  \begin{tabular}{@{}p{3.1cm}p{4.1cm}p{3.1cm}@{}}
+    \toprule
+    \textbf{Famille} & \textbf{Travaux} & \textbf{Perte}\\
+    \midrule
+    \textbf{A. Perturbation} des vues d'un même graphe & GraphCL \cite{hafidi2020graphcl}, STKG-CL \cite{chen2025stkgplm}, PLSPR-RG \cite{shang2026plspr}, Berrada \cite{berrada2026musee} & NT-Xent, InfoNCE\\[3pt]
+    \textbf{B. Vues = dimensions} du problème & GDPW \cite{li2026gdpw}, MRHL \cite{zhao2026mrhl}, MSAHG \cite{lin2026msahg} & BPR, InfoNCE\\[3pt]
+    \textbf{C. Vues sémantiques} (texte) & LSCNP \cite{liu2026lscnp}, CausalPOI \cite{zhang2026causalpoi} & BPR, InfoNCE\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{3mm}
+  \begin{itemize}
+    \item A : rend l'encodeur \emph{robuste}, sans tenir compte de la sémantique.
+    \item B : le contraste \emph{désenchevêtre ou fait coopérer} des dimensions (fréquence, temps, géographie\ldots).
+    \item C : le contraste \emph{pondère} l'information (arêtes, catégories).
+  \end{itemize}
+  \note{[10:00--12:00] Floran. Les 9 travaux du rapport. Mentionner que le corpus continue de s'enrichir (remarque de l'encadrante : préciser le nombre final d'articles).
+    \begin{itemize}
+      \item Présenter les trois familles : perturbations, vues par dimensions et vues sémantiques.
+      \item Donner un exemple d'article pour chaque famille et la fonction du contraste.
+      \item Préciser le nombre d'études du corpus présenté et distinguer les références de fond.
+      \item Faire le lien avec les propriétés temporelles et sémantiques de G-SITM.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 11. Tableau comparatif
+% =====================================================================
+\begin{frame}{4. Tableau comparatif : ce que les approches capturent}
+  \centering
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \textbf{Types de} & \textbf{Temps} & \textbf{Identité} & \textbf{Vues guidées}\\
+    & \textbf{nœuds/arêtes} & \textbf{(intervalles)} & \textbf{vs états} & \textbf{par la sémantique}\\
+    \midrule
+    A. Perturbation aléatoire      & $\sim$ & $\times$ & $\times$ & $\times$\\
+    B. Vues = dimensions           & $\times$ & $\sim$ & $\times$ & $\checkmark$\\
+    C. Vues sémantiques (texte)    & $\sim$ & $\sim$ & $\times$ & $\sim$\\
+    \midrule
+    \textbf{G-SITM} (modèle, sans apprentissage) & $\checkmark$ & $\checkmark$ & $\checkmark$ & ---\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2mm}
+  {\scriptsize \textbf{Tableau 1 --} Synthèse de notre état de l'art (rapport, chap.~2). $\checkmark$ : oui, $\sim$ : partiel, $\times$ : non. Lecture par famille ; le détail par article figure dans le rapport.}
+
+  \vspace{3mm}
+  \begin{block}{Constat}
+    \small
+    Aucun travail ne combine graphe typé, validité temporelle et distinction identité/état. G-SITM les a, mais n'a \alert{jamais servi à apprendre des représentations}.
+  \end{block}
+  \note{[12:00--13:30] Floran. Le tableau répond à la demande de critères pour comparer les approches ET G-SITM. Les travaux B limitent le temps à des créneaux ou à une décroissance, sans intervalles de validité.
+    \begin{itemize}
+      \item Lire les critères : typage, représentation du temps, identité/état et origine des vues.
+      \item Comparer les familles plutôt que détailler chaque article.
+      \item Souligner la combinaison de propriétés de G-SITM encore absente des approches contrastives étudiées.
+      \item Rappeler que G-SITM est un modèle, pas encore une méthode d'apprentissage.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 12. Conception générale : pipeline
+% =====================================================================
+\section{Conception}
+\begin{frame}{5. Conception générale : référence puis augmentations spécifiques}
+  \centering
+  \begin{tikzpicture}[node distance=6mm]
+    \node[box] (g) {Sous-graphe\\G-SITM $G_i$};
+    \node[box,right=of g,yshift=0.65cm] (a1) {Vue 1\\$t_1(G_i)$};
+    \node[box,right=of g,yshift=-0.65cm] (a2) {Vue 2\\$t_2(G_i)$};
+    \node[box,right=of a1,yshift=-0.65cm,xshift=2mm] (f) {Encodeur $f_\theta$\\GAT / R-GCN};
+    \node[box,right=of f] (z) {$z^{(1)}_i,\ z^{(2)}_i$};
+    \node[boxo,right=of z] (l) {InfoNCE};
+    \draw[arr] (g) -- (a1);
+    \draw[arr] (g) -- (a2);
+    \draw[arr] (a1) -- (f);
+    \draw[arr] (a2) -- (f);
+    \draw[arr] (f) -- (z);
+    \draw[arr] (z) -- (l);
+    \node[font=\scriptsize,pnorange,above=1mm of a1,xshift=-4mm] {$t_1,t_2$ : \alert{aléatoires} (référence) ou \alert{G-SITM} (nos pistes)};
+  \end{tikzpicture}
+
+  {\scriptsize \textbf{Figure 3 --} Pipeline commun aux deux conditions comparées : seule la fabrique des vues change.}
+  \vspace{3mm}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{Choix de conception}
+      \begin{itemize}\footnotesize
+        \item Même encodeur, même perte, même lot : on isole l'effet des \emph{vues}
+        \item Négatifs : autres entités du lot, en excluant celles qui partagent la même identité $V_{base}$ (faux négatifs)
+        \item Pas de nouvelle architecture de GNN
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{Pourquoi la famille B ?}
+      \begin{itemize}\footnotesize
+        \item G-SITM a déjà des dimensions (espace, POI, objets mobiles) et du temps
+        \item Les vues par dimension seraient des vues \emph{construites}, non aléatoires
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{[13:30--15:00] Floran. L'approche de référence correspond à la question 3 du sujet. La justification de la famille B est celle de la conclusion du chapitre 2 du rapport.
+    \begin{itemize}
+      \item Présenter le pipeline et préciser que seule la construction des vues change entre conditions.
+      \item Indiquer les éléments maintenus identiques pour comparer équitablement les méthodes.
+      \item Expliquer l'exclusion des négatifs qui partagent la même identité persistante.
+      \item Motiver l'exploration de vues par dimensions déjà représentées dans G-SITM.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 13. Hypothèses d'augmentation
+% =====================================================================
+\begin{frame}{5. Pistes d'augmentation spécifiques à G-SITM (hypothèses)}
+  \scriptsize
+  \begin{tabular}{@{}p{2.5cm}p{2.5cm}p{2.7cm}p{2.7cm}p{2.5cm}@{}}
+    \toprule
+    \textbf{Piste} & \textbf{Préservé} & \textbf{Modifié / masqué} & \textbf{Contraintes G-SITM} & \textbf{Risque}\\
+    \midrule
+    \textbf{H1. Vue par dimension} (positif : même entité vue via deux dimensions) & identité $V_{base}$, relations $E_{cross}$ de l'entité & arêtes $E_{rel}$ d'une dimension & dimension de chaque nœud conservée & une dimension peut être nécessaire à la tâche\\[4pt]
+    \textbf{H2. Vue temporelle} (positif : deux états successifs d'une même entité) & $V_{base}$, lien $E_{evol}$ & attributs de $V_{seq}$, relations datées & intervalles disjoints, validité des arêtes & \emph{split/merge} : l'identité change\\[4pt]
+    \textbf{H3. Masquage des mises à jour} & $V_{base}$, $V_{seq}$ & nœuds $V_{diff}$ (observations de contexte) & $t\in[t_s,t_e)$ de l'état modifié & détruit l'information si la tâche porte sur le contexte\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2mm}
+  {\scriptsize \textbf{Tableau 2 --} Trois pistes, dont au moins deux seront retenues après l'analyse de G-SITM (question 2). Ce sont des \alert{hypothèses à valider}, non des résultats.}
+  \vspace{2mm}
+
+  \begin{block}{Analyse a priori}
+    \footnotesize
+    H1 et H2 exploitent le plus la structure de G-SITM ; H3 est la plus simple à implémenter. Aucune ne garantit un gain : le résultat peut être négatif (cf. \cite{you2020graphcl}).
+  \end{block}
+  \note{[15:00--16:30] Floran. Bien dire que ce sont des hypothèses. La justification de pourquoi les deux vues sont bien une paire positive sera formalisée en phase II (question 4).
+    \begin{itemize}
+      \item Présenter H1, H2 et H3 en nommant ce que chaque piste préserve et masque.
+      \item Relier les transformations aux contraintes d'intervalles et de filiation de G-SITM.
+      \item Donner un risque associé à chaque piste : perte d'information utile ou ambiguïté d'identité.
+      \item Insister sur le fait qu'au moins deux pistes seront évaluées et qu'aucune n'est validée à ce stade.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 14. Évaluation
+% =====================================================================
+\section{Évaluation}
+\begin{frame}{6. Protocole d'évaluation prévu}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Comparaison}
+      \begin{itemize}\footnotesize
+        \item Embeddings avec augmentation \alert{aléatoire} (référence)
+        \item Embeddings avec augmentations \alert{G-SITM}
+        \item Mêmes données, encodeur, perte, graines
+      \end{itemize}
+      \textbf{Tâche aval} (à fixer selon les données) : prédiction de liens, classification ou recherche d'objets similaires.\\[2pt]
+      \textbf{Analyses}
+      \begin{itemize}\footnotesize
+        \item Métriques quantitatives (ex. Hit@k, MRR en recherche)
+        \item Courbes de perte contrastive
+        \item Projection 2D des embeddings
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \textbf{Sensibilité (limitée)}
+      \begin{itemize}\footnotesize
+        \item Intensité de l'augmentation
+        \item Taille et profondeur du voisinage ($z=2$ dans STKG-CL)
+        \item Température $\tau$
+        \item Nombre de négatifs
+      \end{itemize}
+      \begin{alertblock}{Point de vigilance : les données}
+        \footnotesize
+        Les évaluations de G-SITM sont synthétiques (plan du musée d'Athènes). Un jeu réel de trajectoires intérieures est à identifier ou à construire en début de phase II.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \note{[16:30--17:30] Floran. Faisabilité : question ouverte sur les données, à discuter avec l'encadrante. Ne pas annoncer de jeu de données non confirmé.
+    \begin{itemize}
+      \item Comparer référence aléatoire et vues G-SITM avec les mêmes données et le même encodeur.
+      \item Décrire les tâches aval envisagées sans en annoncer une comme déjà choisie.
+      \item Citer les analyses de sensibilité prévues.
+      \item Signaler que le choix ou la construction des données reste à trancher.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 15. Organisation : temps et fiches
+% =====================================================================
+\section{Organisation}
+\begin{frame}{7. Organisation : temps de travail et fiches de suivi}
+  \centering
+  \begin{tikzpicture}[x=0.9cm,y=0.22cm]
+    % axes
+    \draw[->] (-0.2,0) -- (9.2,0);
+    \draw[->] (0,0) -- (0,12.5);
+    \foreach \h in {0,5,10}{\draw (-0.1,\h) -- (0,\h); \node[font=\tiny,left] at (-0.1,\h) {\h\,h};}
+    % data: week, hoursM(Matis), hoursF(Floran)
+    \foreach \w/\a/\b/\x in {S41/7.5/7.5/1, S42/11/11/2, S43/9/9/3, S44/0/0/4, S45/1/1/5, S46/5/5/6, S47/9.5/9/7, S48/8.5/9/8}{
+      \node[font=\tiny,below] at (\x,0) {\w};
+      \fill[pnblue] (\x-0.35,0) rectangle (\x-0.02,\a);
+      \fill[pnorange] (\x+0.02,0) rectangle (\x+0.35,\b);
+    }
+    \node[font=\tiny,above] at (4,0.2) {pas de fiche};
+    \fill[pnblue] (6.2,11.5) rectangle (6.5,12.3); \node[font=\tiny,right] at (6.5,11.9) {Matis};
+    \fill[pnorange] (7.6,11.5) rectangle (7.9,12.3); \node[font=\tiny,right] at (7.9,11.9) {Floran};
+  \end{tikzpicture}
+
+  {\scriptsize \textbf{Figure 4 --} Heures par semaine d'après les fiches de suivi. Total : \textasciitilde 51\,h (Matis) et 51\,h (Floran). S45 : semaine en entreprise (contrat de professionnalisation).}
+  \vspace{2mm}
+
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{Déroulé (fiches S41 à S48)}\\
+      lecture du sujet et des documents, réunions avec C.~Marinica, recherche d'articles, tableau comparatif, rédaction du rapport.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \textbf{Difficulté principale}\\
+      comprendre le contraste sur graphes et relier des articles de POI à un graphe sémantique et temporel comme G-SITM.
+    \end{column}
+  \end{columns}
+  \note{[17:30--18:30] Floran. Chiffres tirés des fiches. Rester honnête sur la charge : la planification de référence suppose 14 à 18 h par semaine.
+    \begin{itemize}
+      \item Présenter les heures comme relevées dans les fiches de suivi.
+      \item Résumer les activités réalisées de S41 à S48 et la difficulté principale.
+      \item Expliquer les semaines à faible activité sans extrapoler les chiffres.
+      \item Comparer honnêtement le rythme observé à la planification prévue.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 16. Risques
+% =====================================================================
+\begin{frame}{7. Risques et points ouverts}
+  \small
+  \begin{tabular}{@{}p{4.2cm}p{6.2cm}@{}}
+    \toprule
+    \textbf{Risque} & \textbf{Parade envisagée}\\
+    \midrule
+    Pas de jeu de données réel de G-SITM & Instance synthétique (musée d'Athènes) ; sinon adapter un jeu de trajectoires de musée à G-SITM\\[3pt]
+    Une augmentation brise le sens de l'objet & Spécifier ce qui est préservé ; tests de contraintes (intervalles, filiation)\\[3pt]
+    Faux négatifs dans le lot & Exclure les paires de même identité $V_{base}$\\[3pt]
+    Gain nul ou négatif & Résultat recevable si le protocole est rigoureux : analyse par ablation et sensibilité\\[3pt]
+    Charge de travail & Replanifier la phase II selon le calendrier PRED\\
+    \bottomrule
+  \end{tabular}
+  \note{[19:15--19:45] Floran. Bref : trois lignes à l'oral, le reste se lit sur la diapo.
+    \begin{itemize}
+      \item Citer rapidement les risques liés aux données, à la validité des vues et aux faux négatifs.
+      \item Rappeler qu'un gain nul ou négatif reste interprétable avec un protocole rigoureux.
+      \item Mentionner l'ajustement du calendrier comme mesure de gestion de la charge.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% 17. Conclusion
+% =====================================================================
+\begin{frame}{Conclusion et suite}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Acquis de la phase I}
+      \begin{itemize}\small
+        \item Problème et cahier des charges formalisés
+        \item G-SITM et STKG-CL étudiés en détail
+        \item État de l'art : 9 travaux contrastifs en trois familles
+        \item Tableau comparatif et trois pistes d'augmentation
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Phase II}
+      \begin{itemize}\small
+        \item Fixer données et tâche aval
+        \item Implémenter la référence (vues aléatoires)
+        \item Formaliser et implémenter $\geq 2$ augmentations G-SITM
+        \item Expériences, sensibilité, analyse critique
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{4mm}
+  \centering
+  \Large Merci pour votre attention\\[2mm]
+  \normalsize Questions ?
+  \note{Matis
+    \begin{itemize}
+      \item Résumer en une phrase les acquis de la phase I.
+      \item Annoncer les priorités de la phase II : données, référence, augmentations et expériences.
+      \item Remercier le jury et inviter aux questions.
+    \end{itemize}}
+\end{frame}
+
+% =====================================================================
+% Bibliographie
+% =====================================================================
+\begin{frame}[allowframebreaks]{Références}
+  \tiny
+  \begin{thebibliography}{99}
+    \beamertemplatetextbibitems
+    \bibitem{siouane2026gsitm} A.\,E. Siouane, C. Marinica, F. Picarougne, F. Guillet, G. Papaioannou. \emph{Towards a New Graph-based Model for Semantic Indoor Trajectories with long term Historization}. STMA4KD Workshop, CIKM 2026 (à paraître).
+    \bibitem{siouane2026survey} A.\,E. Siouane et al. \emph{A Survey of Semantic Trajectory Models}. Preprint, Elsevier, 2026.
+    \bibitem{chen2025stkgplm} W. Chen, H. Huang, Z. Zhang, T. Wang, Y. Lin, L. Chang, H. Wan. \emph{Next-POI Recommendation via Spatial-Temporal Knowledge Graph Contrastive Learning and Trajectory Prompt}. IEEE TKDE 37(6):3570--3582, 2025.
+    \bibitem{hafidi2020graphcl} H. Hafidi, M. Ghogho, P. Ciblat, A. Swami. \emph{GraphCL: Contrastive Self-Supervised Learning of Graph Representations}. arXiv:2007.08025, 2020.
+    \bibitem{you2020graphcl} Y. You, T. Chen, Y. Sui, T. Chen, Z. Wang, Y. Shen. \emph{Graph Contrastive Learning with Augmentations}. NeurIPS 33:5812--5823, 2020.
+    \bibitem{shang2026plspr} L. Shang, X. Song, Z. Liu, K. Zhang, Q.\,Z. Sheng, J. Yu. \emph{POI location-aware services package recommendation for random groups}. Scientific Reports, 2026.
+    \bibitem{berrada2026musee} H. Berrada. \emph{Analyse de trajectoires sémantiques dans un musée}. Rapport de stage, Polytech Nantes / LS2N, 2026.
+    \bibitem{li2026gdpw} P.-X. Li, C.-R. Chou, W.-Y. Liang, F. Lin, H.-P. Hsieh. \emph{Enhancing POI Recommendation through Global Graph Disentanglement with POI Weighted Module}. ACM TIST 17(3), art. 70, 2026.
+    \bibitem{zhao2026mrhl} S. Zhao, C. Chen, S. He. \emph{MRHL: Multi-Relational Hypergraph Learning for Next POI Recommendation}. Electronics 15(7):1528, 2026.
+    \bibitem{lin2026msahg} Y. Lin, Y. Li, J. Xing, Z. Fan. \emph{Multifaceted Scenario-Aware Hypergraph Learning for Next POI Recommendation}. AAAI-26, 2026.
+    \bibitem{liu2026lscnp} C. Liu, C. Fu. \emph{Language-Guided Spatio-Temporal Context Learning for Next POI Recommendation}. ISPRS Int. J. Geo-Inf. 15:28, 2026.
+    \bibitem{zhang2026causalpoi} Z. Zhang, M. Xie, Y. Li, L. Cai, S. Luo, G. Cong. \emph{CausalPOI: Spatio-Temporal Graph-Based Causal Modeling for Cold-Start POI Check-in Forecasting}. KDD '26, 2026.
+  \end{thebibliography}
+  \note{Floran.
+    \begin{itemize}
+      \item Utiliser cette diapositive comme référence si une question porte sur une source précise.
+      \item Revenir aux diapositives précédentes pour expliquer la contribution de chaque article.
+    \end{itemize}}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,103 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{SMP{\etalchar{+}}26b}
+
+\bibitem[Ber26]{berrada2026musee}
+Hamza Berrada.
+\newblock Analyse de trajectoires sémantiques dans un musée.
+\newblock Rapport de stage, Polytech Nantes / LS2N, 2026.
+
+\bibitem[CHZ{\etalchar{+}}25]{chen2025stkgplm}
+Wei Chen, Haoyu Huang, Zhiyu Zhang, Tianyi Wang, Youfang Lin, Liang Chang, and
+  Huaiyu Wan.
+\newblock Next-{POI} recommendation via spatial-temporal knowledge graph
+  contrastive learning and trajectory prompt.
+\newblock {\em IEEE Transactions on Knowledge and Data Engineering},
+  37(6):3570--3582, 2025.
+
+\bibitem[HGCS20]{hafidi2020graphcl}
+Hakim Hafidi, Mounir Ghogho, Philippe Ciblat, and Ananthram Swami.
+\newblock {GraphCL}: Contrastive self-supervised learning of graph
+  representations.
+\newblock {\em arXiv preprint arXiv:2007.08025}, 2020.
+
+\bibitem[LCL{\etalchar{+}}26]{li2026gdpw}
+Pei-Xuan Li, Cheng-Ru Chou, Wei-Yun Liang, Fandel Lin, and Hsun-Ping Hsieh.
+\newblock Enhancing {POI} recommendation through global graph disentanglement
+  with {POI} weighted module.
+\newblock {\em ACM Transactions on Intelligent Systems and Technology},
+  17(3):70:1--70:24, 2026.
+
+\bibitem[LF26]{liu2026lscnp}
+Chunyang Liu and Chuxiao Fu.
+\newblock Language-guided spatio-temporal context learning for next {POI}
+  recommendation.
+\newblock {\em ISPRS International Journal of Geo-Information}, 15(1):28, 2026.
+
+\bibitem[LLXF26]{lin2026msahg}
+Yuxi Lin, Yongkang Li, Jie Xing, and Zipei Fan.
+\newblock Multifaceted scenario-aware hypergraph learning for next {POI}
+  recommendation.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial Intelligence
+  (AAAI-26)}, 2026.
+
+\bibitem[SMP{\etalchar{+}}]{siouane2026dmkg}
+Alaa~Eddine Siouane, Claudia Marinica, Fabien Picarougne, Fabrice Guillet, and
+  Georgios Papaioannou.
+\newblock Dynamic museum knowledge graphs: A semantic and temporal
+  representation of evolving museums and visitor trajectories.
+\newblock Manuscrit fourni dans le corpus, 2026.
+
+\bibitem[SMP{\etalchar{+}}26a]{siouane2026survey}
+Alaa~Eddine Siouane, Claudia Marinica, Fabien Picarougne, Fabrice Guillet, and
+  Georgios Papaioannou.
+\newblock A survey of semantic trajectory models: Towards a unified comparison
+  through structural criteria and semantic expressiveness.
+\newblock {\em Preprint soumis \`a Elsevier}, 2026.
+
+\bibitem[SMP{\etalchar{+}}26b]{siouane2026gsitm}
+Alaa~Edine Siouane, Claudia Marinica, Fabien Picarougne, Fabrice Guillet, and
+  Georgios Papaioannou.
+\newblock Towards a new graph-based model for semantic indoor trajectories with
+  long-term historization.
+\newblock In {\em Proceedings of the STMA4KD Workshop at CIKM 2026}, 2026.
+\newblock A para\^itre.
+
+\bibitem[SSL{\etalchar{+}}26]{shang2026plspr}
+Ling Shang, Xiaoyu Song, Zhizong Liu, Kai Zhang, Quan~Z. Sheng, and Jian Yu.
+\newblock {POI} location-aware services package recommendation for random
+  groups.
+\newblock {\em Scientific Reports}, 2026.
+
+\bibitem[THWB]{tamer2026llmmgcl}
+Burak Tamer, Wolfram H{\"o}pken, Zehui Wang, and Thomas Bayer.
+\newblock {POI} recommendation with {LLM}-augmented multi-graph learning and
+  contrastive alignment.
+\newblock Manuscrit fourni dans le corpus, 2026.
+
+\bibitem[VFH{\etalchar{+}}19]{velickovic2019dgi}
+Petar Veli{\v{c}}kovi{\'c}, William Fedus, William~L. Hamilton, Pietro Li{\`o},
+  Yoshua Bengio, and R.~Devon Hjelm.
+\newblock Deep graph infomax.
+\newblock In {\em International Conference on Learning Representations}, 2019.
+
+\bibitem[YCS{\etalchar{+}}20]{you2020graphcl}
+Yuning You, Tianlong Chen, Yongduo Sui, Ting Chen, Zhangyang Wang, and Yang
+  Shen.
+\newblock Graph contrastive learning with augmentations.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, 2020.
+
+\bibitem[ZC26]{zhang2026causalpoi}
+Zhaoqi Zhang and Linyou Cai.
+\newblock {CausalPOI}: Spatio-temporal graph-based causal modeling for
+  cold-start {POI} check-in forecasting.
+\newblock In {\em Proceedings of the ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining (KDD '26)}, 2026.
+
+\bibitem[ZCH26]{zhao2026mrhl}
+Sai Zhao, Caisen Chen, and Shuai He.
+\newblock {MRHL}: Multi-relational hypergraph learning for next {POI}
+  recommendation.
+\newblock {\em Electronics}, 15(7):1528, 2026.
+
+\end{thebibliography}
