@@ -291,7 +291,6 @@
 % =====================================================================
 \section{Contraste}
 \begin{frame}{3. Apprentissage contrastif sur graphes : principes}
-  %importer img/graph2.png
   \centering
   \includegraphics[width=0.7\textwidth]{img/graph2-1.png}
   \note{Floran}
@@ -299,7 +298,6 @@
 
 \section{Contraste}
 \begin{frame}{3. Apprentissage contrastif sur graphes : principes}
-  %importer img/graph2.png
   \centering
   \includegraphics[width=0.7\textwidth]{img/graph2-2.png}
   \note{Floran}
@@ -307,7 +305,6 @@
 
 \section{Contraste}
 \begin{frame}{3. Apprentissage contrastif sur graphes : principes}
-  %importer img/graph2.png
   \centering
   \includegraphics[width=0.7\textwidth]{img/graph2-3.png}
   \note{Floran}
@@ -315,59 +312,63 @@
 
 \section{Contraste}
 \begin{frame}{3. Apprentissage contrastif sur graphes : principes}
-  %importer img/graph2.png
   \centering
   \includegraphics[width=0.7\textwidth]{img/graph2-4.png}
   \note{Floran}
 \end{frame}
 
 % =====================================================================
-% 9. STKG-CL
+% 9. Principe contrastif et STKG-CL
 % =====================================================================
-\begin{frame}{3. Référence imposée : STKG-CL (STKG-PLM)}
-  \centering
-  \begin{tikzpicture}[node distance=7mm and 6mm]
-    \node[box] (traj) {Trajectoire\\utilisateur + POI};
-    \node[box,right=of traj,yshift=0.7cm] (v1) {Sous-STKG $G'$\\{\tiny $z$ couches, $m$ voisins}};
-    \node[box,right=of traj,yshift=-0.7cm] (v2) {Sous-STKG $G''$\\{\tiny $z$ couches, $m$ voisins}};
-    \node[box,right=of v1,yshift=-0.7cm,xshift=2mm] (enc) {Encodeur KGAT\\(poids partagés)};
-    \node[box,right=of enc] (pool) {Moyenne\\sur les POI};
-    \node[boxo,right=of pool] (loss) {InfoNCE\\(cosinus, $\tau$)};
-    \draw[arr] (traj) -- (v1);
-    \draw[arr] (traj) -- (v2);
-    \draw[arr] (v1) -- (enc);
-    \draw[arr] (v2) -- (enc);
-    \draw[arr] (enc) -- (pool);
-    \draw[arr] (pool) -- (loss);
-  \end{tikzpicture}
+\begin{frame}{3. Du principe contrastif à STKG-CL}
+  \begin{columns}[T]
+    \begin{column}{0.67\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+        \begin{tikzpicture}[node distance=4mm]
+          \node[box] (traj) {Trajectoire\\utilisateur + POI};
+          \node[box,right=of traj,yshift=0.55cm] (v1) {Sous-STKG $G'$\\{\tiny $z$ couches, $m$ voisins}};
+          \node[box,right=of traj,yshift=-0.55cm] (v2) {Sous-STKG $G''$\\{\tiny $z$ couches, $m$ voisins}};
+          \node[box,right=of v1,yshift=-0.55cm,xshift=1mm] (enc) {KGAT partagé};
+          \node[box,right=of enc] (pool) {Moyenne\\des POI};
+          \node[boxo,right=of pool] (loss) {InfoNCE\\cosinus, $\tau$};
+          \draw[arr] (traj) -- (v1);
+          \draw[arr] (traj) -- (v2);
+          \draw[arr] (v1) -- (enc);
+          \draw[arr] (v2) -- (enc);
+          \draw[arr] (enc) -- (pool);
+          \draw[arr] (pool) -- (loss);
+        \end{tikzpicture}%
+      }
 
-  {\scriptsize \textbf{Figure 2 --} Module STKG-CL, d'après \cite{chen2025stkgplm}.}
-  \vspace{2mm}
+      {\scriptsize STKG-CL construit deux sous-graphes par échantillonnage autour de la trajectoire \cite{chen2025stkgplm}.}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
 
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \small
-      \textbf{Résultats annoncés par les auteurs}
-      \begin{itemize}\footnotesize
-        \item Gain moyen de 6,22\,\% (TKY), 8,98\,\% (IST), 7,44\,\% (GWL) pour le modèle complet
-        \item Meilleur réglage : $z=2$ couches, $m=20$ voisins ; plus profond $\Rightarrow$ bruit de connaissance
-      \end{itemize}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Résultats rapportés}
+        \footnotesize
+        \begin{itemize}
+          \item Gain moyen de 6,22\,\% (TKY), 8,98\,\% (IST), 7,44\,\% (GWL) pour le modèle complet.
+          \item Meilleur réglage : $z=2$ couches, $m=20$ voisins ; plus profond ajoute du bruit de connaissance.
+        \end{itemize}
+      \end{block}
     \end{column}
-    \begin{column}{0.46\textwidth}
-      \small
-      \textbf{Notre lecture critique}
-      \begin{itemize}\footnotesize
-        \item Vues = échantillonnage \alert{aléatoire} des voisins
-        \item Effet du contraste évalué par ablation dans un modèle à trois modules
-        \item Paires positives/négatives ambiguës dans l'article : nous retenons l'interprétation du sujet (deux vues d'une même trajectoire)
-      \end{itemize}
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Lien avec notre protocole}
+        \footnotesize
+        Deux vues d'une même trajectoire forment le positif ; celles d'autres trajectoires servent de négatifs. STKG-CL échantillonne les voisins aléatoirement : nous comparerons cette référence à des vues guidées par G-SITM.
+      \end{block}
     \end{column}
   \end{columns}
   \note{[8:30--10:00] Matis. Fin de sa partie. Passer la parole à Floran : << Nous avons ensuite cherché ce que font les autres travaux récents >>.
     \begin{itemize}
-      \item Parcourir le pipeline : trajectoire, deux sous-graphes, KGAT partagé, moyenne et contraste.
+      \item Relier l'illustration des embeddings au principe des paires positives et négatives.
+      \item Parcourir le pipeline STKG-CL : deux sous-graphes, KGAT partagé, moyenne et InfoNCE.
       \item Donner les résultats principaux et le réglage de voisinage rapportés par les auteurs.
-      \item Mentionner les limites : échantillonnage aléatoire et attribution difficile du gain au seul contraste.
+      \item Expliquer que les vues sont aléatoires et que l'effet du contraste est mêlé à d'autres modules.
       \item Passer la parole à Floran pour les autres travaux.
     \end{itemize}}
 \end{frame}
@@ -439,59 +440,6 @@
       \item Comparer les familles plutôt que détailler chaque article.
       \item Souligner la combinaison de propriétés de G-SITM encore absente des approches contrastives étudiées.
       \item Rappeler que G-SITM est un modèle, pas encore une méthode d'apprentissage.
-    \end{itemize}}
-\end{frame}
-
-% =====================================================================
-% 12. Conception générale : pipeline
-% =====================================================================
-\section{Conception}
-\begin{frame}{5. Conception générale : référence puis augmentations spécifiques}
-  \centering
-  \begin{tikzpicture}[node distance=6mm]
-    \node[box] (g) {Sous-graphe\\G-SITM $G_i$};
-    \node[box,right=of g,yshift=0.65cm] (a1) {Vue 1\\$t_1(G_i)$};
-    \node[box,right=of g,yshift=-0.65cm] (a2) {Vue 2\\$t_2(G_i)$};
-    \node[box,right=of a1,yshift=-0.65cm,xshift=2mm] (f) {Encodeur $f_\theta$\\GAT / R-GCN};
-    \node[box,right=of f] (z) {$z^{(1)}_i,\ z^{(2)}_i$};
-    \node[boxo,right=of z] (l) {InfoNCE};
-    \draw[arr] (g) -- (a1);
-    \draw[arr] (g) -- (a2);
-    \draw[arr] (a1) -- (f);
-    \draw[arr] (a2) -- (f);
-    \draw[arr] (f) -- (z);
-    \draw[arr] (z) -- (l);
-    \node[font=\scriptsize,pnorange,above=1mm of a1,xshift=-4mm] {$t_1,t_2$ : \alert{aléatoires} (référence) ou \alert{G-SITM} (nos pistes)};
-  \end{tikzpicture}
-
-  {\scriptsize \textbf{Figure 3 --} Pipeline commun aux deux conditions comparées : seule la fabrique des vues change.}
-  \vspace{3mm}
-
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \small
-      \textbf{Choix de conception}
-      \begin{itemize}\footnotesize
-        \item Même encodeur, même perte, même lot : on isole l'effet des \emph{vues}
-        \item Négatifs : autres entités du lot, en excluant celles qui partagent la même identité $V_{base}$ (faux négatifs)
-        \item Pas de nouvelle architecture de GNN
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \small
-      \textbf{Pourquoi la famille B ?}
-      \begin{itemize}\footnotesize
-        \item G-SITM a déjà des dimensions (espace, POI, objets mobiles) et du temps
-        \item Les vues par dimension seraient des vues \emph{construites}, non aléatoires
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \note{[13:30--15:00] Floran. L'approche de référence correspond à la question 3 du sujet. La justification de la famille B est celle de la conclusion du chapitre 2 du rapport.
-    \begin{itemize}
-      \item Présenter le pipeline et préciser que seule la construction des vues change entre conditions.
-      \item Indiquer les éléments maintenus identiques pour comparer équitablement les méthodes.
-      \item Expliquer l'exclusion des négatifs qui partagent la même identité persistante.
-      \item Motiver l'exploration de vues par dimensions déjà représentées dans G-SITM.
     \end{itemize}}
 \end{frame}
 
